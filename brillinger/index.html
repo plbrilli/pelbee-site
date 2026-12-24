@@ -313,7 +313,7 @@ disproven:U+Q+'<path d="M4.5 19.5l15-15" stroke="var(--s-unknown)" stroke-width=
 const SWORD={proven:'Proven',family:'Confirmed by family',probable:'Probable',possible:'Possible',unknown:'Still to find',disproven:'Disproven'};
 const sicon=(st,px=18,label)=>SI[st]?`<svg class="si" width="${px}" height="${px}" viewBox="0 0 24 24" ${label?`role="img" aria-label="${SWORD[st]}"><title>${SWORD[st]}</title>`:'aria-hidden="true">'}${SI[st]}</svg>`:'';
 const maybe = p => !(D.family && st(p) === 'family') && ['family','probable','possible','unknown'].includes(st(p));
-const first = p => p.name === 'Living relative' ? 'this person' : p.name.replace(/\([^)]*\)/g,'').replace(/["“”]/g,'').trim().split(/\s+/)[0] || p.name;
+const first = p => p.name.replace(/\([^)]*\)/g,'').replace(/["“”]/g,'').trim().split(/\s+/)[0] || p.name;
 const SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i;
 const surname = p => { const m = /\s\(([^)]+)\)/.exec(p.name); if (m && !/first wife|daughter|possible|immigrant/i.test(m[1])) return m[1].split(/\s+/).at(-1); const w = p.name.replace(/\s\([^)]*\)/g,'').replace(/\(([a-z]{1,3})\)/g,'$1').replace(/["“”][^"“”]*["“”]/g,'').split('/')[0].replace(/,/g,'').trim().split(/\s+/).filter(x => !SUFFIX.test(x)); return w.at(-1) || ''; };
 const lineColor = q => q === undefined ? 'var(--line)' : `var(--l${q})`;
@@ -403,7 +403,7 @@ function panzoom(box, apply) {
 }
 
 // what fits on a fan segment: first name over surname, or what someone is when no name is known ("Hattie's" over "father")
-const fanName = p => { if (p.name === 'Living relative') return ['Living', 'relative']; if (/known|unnamed|\bfather\b|\bmother\b/i.test(p.name)) { const w = p.name.replace(/\s*\([^)]*\)/g, '').replace(/["“”,]/g, '').trim().split(/\s+/); return [w[0], w.slice(1).join(' ')]; } return [first(p), surname(p)]; };
+const fanName = p => { if (/known|unnamed|\bfather\b|\bmother\b/i.test(p.name)) { const w = p.name.replace(/\s*\([^)]*\)/g, '').replace(/["“”,]/g, '').trim().split(/\s+/); return [w[0], w.slice(1).join(' ')]; } return [first(p), surname(p)]; };
 function fanSlots(root, max) {
   const m = {}, q = [[root, 0, 0]];
   while (q.length) { const [x, g, i] = q.shift(); if (g) m[g + ':' + i] = x; if (g >= max) continue;
@@ -543,7 +543,7 @@ function nodeHTML(n, root) {
   const st = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
   if (n.stub) return `<div class="cc empty${n.hid ? ' hid' : ''}" data-key="${n.key}"${dq(nodeQ(n))} style="${st}"><span>${n.k ? 'Mother' : 'Father'}${n.hid ? `: ${SWORD[n.hid].toLowerCase()} link, hidden` : ' not found yet'}</span></div>`;
   const p = P[n.id], rc = p.records.filter(r => R[r]).length, g = n.g, rows = [n.id === ROOT ? '' : sicon(p.status || 'proven',14,true), `<b class="${g <= 3 ? 'two' : ''}" title="${esc(p.name)}">${esc(topName(n.id))}</b>`];
-  rows.push(`<span>${esc([span(p) || (D.family && p.living ? (p.name === 'Living relative' || US && p.id === ROOT ? '' : 'Living') : 'Dates not found'), g <= 1 && innerWidth > 600 ? p.birthplace : ''].filter(Boolean).join(' · '))}</span>`);
+  rows.push(`<span>${esc([span(p) || (D.family && p.living ? (p.maybe || US && p.id === ROOT ? '' : 'Living') : 'Dates not found'), g <= 1 && innerWidth > 600 ? p.birthplace : ''].filter(Boolean).join(' · '))}</span>`);
   if (g === 1) rows.push(`<span>${esc(relShort(n.id))}</span>`);
   if (g === 0 && root !== ROOT) rows.push(`<span>${esc(relShort(n.id))}</span>`);
   if (g <= 3) rows.push(`<span class="rc">${rc ? RCI + rc + (rc === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}${!n.more && g <= 2 ? ' · parents not found yet' : ''}</span>`);
@@ -662,7 +662,7 @@ function mountGrid(el, root) {
   inner.innerHTML = `<svg width="${cw}" height="${ch}"><path d="${lines.join('')}" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-width="1.5"/></svg>` + cards.map(c => {
     const st = `left:${c.x}px;top:${c.y}px;width:${CW}px;height:${c.h}px`;
     if (c.empty) return `<div class="cc empty" style="${st}"><span>Not found yet</span></div>`;
-    const p = P[c.id], n = p.records.filter(r => R[r]).length, rows = [c.id === ROOT ? '' : sicon(p.status || 'proven',14,true), `<b>${esc(topName(c.id))}</b>`, `<span>${esc(span(p) || (D.family && p.living ? (p.name === 'Living relative' || US && p.id === ROOT ? '' : 'Living') : 'Dates not found'))}</span>`];
+    const p = P[c.id], n = p.records.filter(r => R[r]).length, rows = [c.id === ROOT ? '' : sicon(p.status || 'proven',14,true), `<b>${esc(topName(c.id))}</b>`, `<span>${esc(span(p) || (D.family && p.living ? (p.maybe || US && p.id === ROOT ? '' : 'Living') : 'Dates not found'))}</span>`];
     if (c.h > 70 && p.birthplace) rows.push(`<span>${esc(p.birthplace)}</span>`);
     if (c.h > 92) rows.push(`<span>${esc(c.g ? relShort(c.id) : relation(c.id).replace(/<[^>]+>/g, ''))}</span>`);
     if (c.h > 50) rows.push(`<span class="rc">${n ? RCI + n + (n === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}</span>`);
@@ -895,7 +895,7 @@ const briefHTML = (p, small = false) => { if (D.family) return storyHTML(p, smal
 function person(id) {
   const p = P[id]; if (!p) return `<h1>Not found</h1><p><a href="#people">Back to everyone</a></p>`;
   const recs = p.records.filter(r => R[r]), ev = lifeEvents(id), b = +yr(p.born), d = +yr(p.died);
-  if (D.family && p.living) return `<div class="phero" style="--c:${lineColor(quarter[id])}"><div class="in"><p class="small" style="margin:0 0 8px"><a href="#people">Everyone</a> · <a href="#family-${hid(id)}">Family view</a> · <a href="#chart-${hid(id)}">Chart from ${esc(first(p))}</a></p><div class="phead"><h1>${esc(p.name)}</h1></div><p class="rel" style="margin:8px 0 2px">${relation(id)}</p><p class="muted small" style="margin:0">Dates and records of living people are left out on purpose.</p></div></div>
+  if (D.family && p.living) return `<div class="phero" style="--c:${lineColor(quarter[id])}"><div class="in"><p class="small" style="margin:0 0 8px"><a href="#people">Everyone</a> · <a href="#family-${hid(id)}">Family view</a> · <a href="#chart-${hid(id)}">Chart from ${esc(first(p))}</a></p><div class="phead"><h1>${esc(p.name)}</h1></div><p class="rel" style="margin:8px 0 2px">${relation(id)}</p><p class="muted small" style="margin:0">${p.maybe ? `We don't know if ${esc(first(p))} is still living, so there are no dates or records here.` : 'Living people are shown without dates or records.'}</p></div></div>
   ${p.story ? `<h2>About ${esc(first(p))}</h2>${storyHTML(p)}` : ''}<h2>Family</h2><p class="muted small" style="margin-top:-6px">Tap anyone to open their page.</p>${familyMini(id)}`;
   const stWord = D.family ? '' : {proven: 'Proven: records name this person and their family link.', family: 'Confirmed by family: a named relative says so; no record proves it yet.', probable: 'Probable: strong evidence, but no record names the link directly yet.', possible: 'Possible: a lead that is still being tested.', unknown: 'Still to find.'}[st(p)] || '', sure = {proven: `Records show how ${first(p)} is related.`, family: `The family told us how ${first(p)} is related. We haven't found a record that says so yet.`, probable: `We're fairly sure ${first(p)} belongs in this tree. The records fit, but none says it outright.`, possible: `${first(p)} may belong in this tree. We only have clues so far.`, unknown: ''}[st(p)] || '';
   const vit = [b && [p.born && !/^\d{4}$/.test(p.born) && !/about/.test(p.born) ? fmt(p.born) : (/about/.test(p.born || '') ? 'about ' : '') + b, 'Born' + (p.birthplace ? ', ' + p.birthplace : '')], d && [/^\d{4}$/.test(p.died) ? d : fmt(p.died), 'Died' + (p.deathplace ? ', ' + p.deathplace : '')], b && d && ['About ' + (d - b), 'Years lived'], [recs.length, recs.length ? (recs.length === 1 ? 'Record' : 'Records') + (D.family ? ' about ' : ' that mention ') + first(p) : 'No records scanned yet']].filter(Boolean);
@@ -1002,7 +1002,7 @@ function route() {
   const tl = document.getElementById('tl');
   if (tl) mountTimeline(tl, tl.dataset.root);
   const hq = document.getElementById('hq');
-  if (hq) hq.addEventListener('input', () => { const w = hq.value.toLowerCase().split(/\s+/).filter(Boolean), hit = w.length ? D.people.filter(p => !p.living && w.every(x => (p.name + ' ' + (p.birthplace || '') + ' ' + (p.deathplace || '')).toLowerCase().includes(x))) : [];
+  if (hq) hq.addEventListener('input', () => { const w = hq.value.toLowerCase().split(/\s+/).filter(Boolean), hit = w.length ? D.people.filter(p => w.every(x => (p.name + ' ' + (p.birthplace || '') + ' ' + (p.deathplace || '')).toLowerCase().includes(x))) : [];
     const nm = p => w.every(x => p.name.toLowerCase().includes(x)) ? 0 : 1; hit.sort((a, b) => nm(a) - nm(b) || (gen[a.id] ?? 99) - (gen[b.id] ?? 99));
     document.getElementById('hres').innerHTML = !w.length ? '' : (hit.slice(0, 6).map(p => `<li><a href="#p-${hid(p.id)}">${esc(p.name)}<span>${esc([relShort(p.id), span(p)].filter(Boolean).join(', '))}</span></a></li>`).join('') || '<li><a href="#people">Nobody matches that. See everyone</a></li>'); });
   if (h.startsWith('r-')) viewer(R[h.slice(2)] || {images: []});
@@ -1039,7 +1039,7 @@ function setup(d) {
   const gps = Object.keys(gen).filter(i => gen[i] === 2).sort((a, b) => slot[a] - slot[b]);
   LINES = gps.map(g => { const qq = quarter[g], mom = parentsOf(g).find(x => P[x].sex === 'F'), mine = anc.filter(i => quarter[i] === qq);
     const oldest = mine.map(i => P[i]).filter(p => yr(p.born) && !(d.family && ['possible', 'unknown'].includes(st(p)))).sort((a, b) => yr(a.born) - yr(b.born))[0];
-    return {q: qq, gp: g, name: surname(P[g].name === 'Living relative' ? P[parentsOf(g).find(x => P[x].sex === 'M')] || P[g] : P[g]) + (mom ? ' and ' + surname(P[mom]) : ''), rel: (qq < 2 ? 'father' : 'mother') + "'s " + (P[g].sex === 'F' ? 'mother' : 'father'), count: mine.length, oldest}; });
+    return {q: qq, gp: g, name: surname(P[g]) + (mom ? ' and ' + surname(P[mom]) : ''), rel: (qq < 2 ? 'father' : 'mother') + "'s " + (P[g].sex === 'F' ? 'mother' : 'father'), count: mine.length, oldest}; });
 }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#ev-"]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return; document.querySelectorAll('.ev.hl').forEach(o => o.classList.remove('hl')); t.classList.add('hl'); t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'}); });
 // offline copy (family-site.html) carries its JSON inline in window.__FILES, since file:// pages can't fetch
