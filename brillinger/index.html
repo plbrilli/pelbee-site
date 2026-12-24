@@ -682,7 +682,7 @@ function lifeEvents(id) {
   for (const f of famsOf[id] || []) { const sp = f.partners.filter(x => x !== id && P[x]);
     if (f.married) add(yr(f.married), `${f.unmarried ? 'Partner of' : 'Married'} ${sp.map(x => P[x].name).join(' and ') || 'a partner not yet named'}${f.marriagePlace ? ', ' + f.marriagePlace : ''}.`, 'life', {to: sp[0]});
     for (const c of f.children) if (P[c] && yr(P[c].born)) add(yr(P[c].born), `${P[c].sex === 'F' ? 'Daughter' : P[c].sex === 'M' ? 'Son' : 'Child'} ${P[c].name} born.`, 'fam', {to: c});
-    for (const x of sp) if (yr(P[x].died) && (!d || +yr(P[x].died) < d)) add(yr(P[x].died), `${P[x].sex === 'F' ? 'Wife' : 'Husband'} ${P[x].name} died.`, 'fam', {to: x}); }
+    for (const x of sp) if (yr(P[x].died) && (!d || +yr(P[x].died) < d)) add(yr(P[x].died), `${f.unmarried ? 'Partner' : P[x].sex === 'F' ? 'Wife' : 'Husband'} ${P[x].name} died.`, 'fam', {to: x}); }
   for (const x of parentsOf(id)) if (P[x] && yr(P[x].died) && (!b || +yr(P[x].died) >= b) && (!d || +yr(P[x].died) <= d)) add(yr(P[x].died), `${P[x].sex === 'F' ? 'Mother' : 'Father'} ${P[x].name} died.`, 'fam', {to: x});
   add(yr(p.died), `Died${p.died && !/^\d{4}$/.test(p.died) ? ' ' + fmt(p.died) : ''}${p.deathplace ? ' in ' + p.deathplace : ''}.${p.burial ? ' Buried ' + p.burial.replace(/\s*\(FG[^)]*\)/, '') + '.' : ''}`);
   for (const r of p.records.map(x => R[x]).filter(Boolean)) if (r.year) add(r.year, cleanTitle(r.title), 'rec', {rec: r});
