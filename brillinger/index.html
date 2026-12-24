@@ -244,7 +244,7 @@ button.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 {
 const app = document.getElementById('app');
 const MAXG = 8;
-let D, P = {}, R = {}, childOf = {}, famsOf = {}, ROOT, RL, gen = {}, slot = {}, quarter = {}, anc = [], LINES = [], ROLE = {}, kidOf = {};
+let D, P = {}, R = {}, childOf = {}, famsOf = {}, ROOT, RL, US = null, WHOSE, whose, OWN, gen = {}, slot = {}, quarter = {}, anc = [], LINES = [], ROLE = {}, kidOf = {};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2">$1</a>');
 const hid = id => id.replace(/_/g,'--'), unhid = h => h.replace(/--/g,'_');
@@ -293,19 +293,21 @@ function uncleWord(g, sex) { const w = sex === 'F' ? 'aunt' : 'uncle'; return g 
 const sibWord = p => p.sex === 'F' ? 'sister' : p.sex === 'M' ? 'brother' : 'sibling';
 function relation(id) {
   const p = P[id]; if (!p) return '';
+  if (US && childOf[ROOT].children.includes(id)) return `One of ${esc(US.who)}.`;
   if (id === ROOT) return `This is ${esc(RL)}, the person the tree is drawn from.`;
-  if (id in gen) { const ch = ancChain(id); if (D.family && gen[id] > 4) return `${esc(RL)}'s ${ancWord(gen[id], p.sex)}, on ${P[ROOT].sex === 'F' ? 'her' : 'his'} ${ch[0]}'s ${ch[1]}'s side.`;
-    return `${esc(RL)}'s ${ancWord(gen[id], p.sex)}${gen[id] > 1 ? `: ${P[ROOT].sex === 'F' ? 'her' : 'his'} ${ch.join("'s ")}` : ''}.`; }
+  if (id in gen) { const ch = ancChain(id); if (D.family && gen[id] > 4) return `${WHOSE} ${ancWord(gen[id], p.sex)}, on ${OWN} ${ch[0]}'s ${ch[1]}'s side.`;
+    return `${WHOSE} ${ancWord(gen[id], p.sex)}${gen[id] > 1 ? `: ${OWN} ${ch.join("'s ")}` : ''}.`; }
   const f = childOf[id];
   if (f) for (const s of f.children) if (s in gen && s !== id) { const g = gen[s];
-    if (g === 0) return `${esc(RL)}'s ${sibWord(p)}.`;
-    return `${esc(RL)}'s ${uncleWord(g, p.sex)}: ${sibWord(p)} of ${esc(P[s].name)}.`; }
-  for (const s of siblings(id).half) if (s in gen) return `Half-${sibWord(p)} of ${esc(P[s].name)}, ${esc(RL)}'s ${ancWord(gen[s], P[s].sex)}.`;
-  for (const fm of famsOf[id] || []) for (const s of fm.partners) if (s !== id && s in gen) return `Married ${esc(P[s].name)} (${esc(RL)}'s ${ancWord(gen[s], P[s].sex)}), in another marriage; not ${esc(RL)}'s own ancestor.`;
+    if (g === 0) return `${WHOSE} ${sibWord(p)}.`;
+    return `${WHOSE} ${uncleWord(g, p.sex)}: ${sibWord(p)} of ${esc(P[s].name)}.`; }
+  for (const s of siblings(id).half) if (s in gen) return `Half-${sibWord(p)} of ${esc(P[s].name)}, ${whose} ${ancWord(gen[s], P[s].sex)}.`;
+  for (const fm of famsOf[id] || []) for (const s of fm.partners) if (s !== id && s in gen) return `Married ${esc(P[s].name)} (${whose} ${ancWord(gen[s], P[s].sex)}), in another marriage; not ${whose} own ancestor.`;
   for (const par of parentsOf(id)) { const r = relation(par); if (r) return `Child of ${esc(P[par].name)}.`; }
   return '';
 }
-const relShort = id => relation(id).replace(/<[^>]+>/g,'').replace(/:.*$/,'').replace(/\.$/,'').replace(/ \(.*$/,'');
+const relShort = id => relation(id).replace(/<[^>]+>/g,'').replace(/:.*$/,'').replace(/\.$/,'').replace(/ \(.*$/,'').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+const topName = id => US && id === ROOT ? US.label : P[id].name;   // who stands at the start of the fan and the charts
 const plink = id => { const p = P[id]; if (!p) return ''; return `<a class="chip${maybe(p)?' maybe':''}" href="#p-${hid(id)}">${sicon(st(p),14,true)}${esc(p.name)}${span(p)?` <span class="muted small">${span(p)}</span>`:''}</a>`; };
 const sbadge = p => `<span class="badge ${esc(st(p))}">${sicon(st(p),16)}${esc(st(p) === 'family' ? 'confirmed by family' : st(p))}</span>${p.living?' <span class="badge living">living</span>':''}`;
 const cleanTitle = t => t.replace(/\s*\((?:original|FamilySearch|Archives|ScotlandsPeople|Staatsarchiv|Kirchenb|LAC|Find a Grave|Billion|FreeCEN)[^)]*\)/gi,'').replace(/\s*-\s*(?:CAPTURE|original,).*$/,'').replace(/\s*\(([^()]*?), (?:\d+ \w+ \d{4} )?p\d+[^)]*\)/,' ($1)').trim();
@@ -366,7 +368,7 @@ function makeFan(W, H, root) {
       if (yrs && w(yrs, fs * .88) <= L && T >= fs * 2.6 + 6) lines.push(yrs);
       const [tx, ty] = pt(rm, am); let rot = tang ? 90 - am * 180 / Math.PI : -am * 180 / Math.PI; if (!tang && am > Math.PI / 2) rot += 180;
       o += `<g transform="rotate(${rot} ${tx} ${ty})">${lines.map((t, j) => `<text x="${tx}" y="${ty + (j - (lines.length - 1) / 2) * fs * 1.25 * k}" dy=".35em" text-anchor="middle" font-size="${(j ? fs * .88 : fs) * k}" font-weight="${j ? 400 : 600}" fill="${ink}">${esc(t)}</text>`).join('')}</g>`; }
-    if (rr * s > 34) { const nm = rr * s > 90 ? first(P[root]) + ' ' + surname(P[root]) : first(P[root]); o += `<text x="${cx}" y="${cy - rr * .42}" text-anchor="middle" font-size="${15 * k}" font-weight="600" fill="#fff">${esc(nm)}</text><text x="${cx}" y="${cy - rr * .42 + 17 * k}" text-anchor="middle" font-size="${12 * k}" fill="#fff">${esc(span(P[root]))}</text>`; }
+    if (rr * s > 34) { const nm = US && root === ROOT ? (rr * s > 60 ? US.label : 'Us') : rr * s > 90 ? first(P[root]) + ' ' + surname(P[root]) : first(P[root]); o += `<text x="${cx}" y="${cy - rr * .42}" text-anchor="middle" font-size="${15 * k}" font-weight="600" fill="#fff">${esc(nm)}</text><text x="${cx}" y="${cy - rr * .42 + 17 * k}" text-anchor="middle" font-size="${12 * k}" fill="#fff">${esc(span(P[root]))}</text>`; }
     return o; };
   return {svg: out, labels, G};
 }
@@ -389,9 +391,9 @@ function mountFan(el, root) {
   svg.addEventListener('click', e => { const s = e.target.closest('.seg'); if (s) openDrawer(s.dataset.id, 'fan'); });
 }
 const zbar = () => `<div class="zbar"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.67" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset view">⟲</button><button type="button" class="wide" data-z="full">Full screen</button></div>`;
-const fanBlock = (root = ROOT, style = '') => `<div class="fanwrap fan" id="fan" data-root="${esc(root)}" style="${style}"><svg role="img" aria-label="Fan chart of ancestors"></svg><div class="genlab"${D.family && root === ROOT ? ' hidden' : ''}>Centre: ${esc(P[root].name)}. Each ring out is one generation further back.</div>${zbar()}</div><p class="hint">Tap any name to open that person. Zoom in with +, a pinch or a double-click: as the outer rings grow, their names appear. Open a person and choose "Centre the fan here" to see their own ancestors fill the fan.</p>`;
-const tabs = (mode, id = ROOT) => `<div class="tabs"><a class="chip${mode === 'fan' ? ' on' : ''}" href="${id === ROOT ? '#tree' : '#fan-' + hid(id)}">Fan: all ancestors</a><a class="chip${mode === 'chart' ? ' on' : ''}" href="${id === ROOT ? '#tree-chart' : '#chart-' + hid(id)}">Detailed chart</a><a class="chip${mode === 'family' ? ' on' : ''}" href="#family-${hid(id)}">Family view</a><a class="chip${mode === 'time' ? ' on' : ''}" href="${id === ROOT ? '#tree-time' : '#time-' + hid(id)}">Timeline</a></div>`;
-const crumb = (id, mode) => id === ROOT ? '' : `<div class="crumb"><span>Now centred on <b>${esc(P[id].name)}</b>, ${esc(relShort(id))}.</span><a class="chip" href="${mode === 'fan' ? '#tree' : mode === 'time' ? '#tree-time' : '#tree-chart'}">Back to ${esc(first(P[ROOT]))}</a>${kidOf[id] ? `<a class="chip" href="#${mode}-${hid(kidOf[id])}">Down one generation, to ${esc(first(P[kidOf[id]]))}</a>` : ''}</div>`;
+const fanBlock = (root = ROOT, style = '') => `<div class="fanwrap fan" id="fan" data-root="${esc(root)}" style="${style}"><svg role="img" aria-label="Fan chart of ancestors"></svg><div class="genlab"${D.family && root === ROOT ? ' hidden' : ''}>Centre: ${esc(topName(root))}. Each ring out is one generation further back.</div>${zbar()}</div><p class="hint">Tap any name to open that person. Zoom in with +, a pinch or a double-click: as the outer rings grow, their names appear. Open a person and choose "Centre the fan here" to see their own ancestors fill the fan.</p>`;
+const tabs = (mode, id = ROOT) => `<div class="tabs"><a class="chip${mode === 'fan' ? ' on' : ''}" href="${id === ROOT ? '#tree' : '#fan-' + hid(id)}">Fan: all ancestors</a><a class="chip${mode === 'chart' ? ' on' : ''}" href="${id === ROOT ? '#tree-chart' : '#chart-' + hid(id)}">Detailed chart</a><a class="chip${mode === 'family' ? ' on' : ''}" href="#family-${hid(US && id === ROOT ? US.start : id)}">Family view</a><a class="chip${mode === 'time' ? ' on' : ''}" href="${id === ROOT ? '#tree-time' : '#time-' + hid(id)}">Timeline</a></div>`;
+const crumb = (id, mode) => id === ROOT ? '' : `<div class="crumb"><span>Now centred on <b>${esc(P[id].name)}</b>, ${esc(US ? relShort(id).replace(/^(Our|One|Half|Married|Child)\b/, w => w.toLowerCase()) : relShort(id))}.</span><a class="chip" href="${mode === 'fan' ? '#tree' : mode === 'time' ? '#tree-time' : '#tree-chart'}">Back to ${US ? 'the start' : esc(first(P[ROOT]))}</a>${kidOf[id] ? `<a class="chip" href="#${mode}-${hid(kidOf[id])}">Down one generation, to ${esc(first(P[kidOf[id]]))}</a>` : ''}</div>`;
 
 let chartG = 3, chartLayout = 'branch', chartOpen = new Set(), chartShut = new Set(), chartFor = null, chartCert = 'all';
 // Certainty switch (Paul, 20 Dec 2026): a parent shows only if the link to the child is at least as strong as the chosen level.
@@ -457,8 +459,8 @@ function layoutChart(root) {
 function nodeHTML(n, root) {
   const st = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
   if (n.stub) return `<div class="cc empty${n.hid ? ' hid' : ''}" data-key="${n.key}" style="${st}"><span>${n.k ? 'Mother' : 'Father'}${n.hid ? `: ${SWORD[n.hid].toLowerCase()} link, hidden` : ' not found yet'}</span></div>`;
-  const p = P[n.id], rc = p.records.filter(r => R[r]).length, g = n.g, rows = [sicon(p.status || 'proven',14,true), `<b class="${g <= 3 ? 'two' : ''}" title="${esc(p.name)}">${esc(p.name)}</b>`];
-  rows.push(`<span>${esc([span(p) || (D.family && p.living ? (p.name === 'Living relative' ? '' : 'Living') : 'Dates not found'), g <= 1 ? p.birthplace : ''].filter(Boolean).join(' · '))}</span>`);
+  const p = P[n.id], rc = p.records.filter(r => R[r]).length, g = n.g, rows = [sicon(p.status || 'proven',14,true), `<b class="${g <= 3 ? 'two' : ''}" title="${esc(p.name)}">${esc(topName(n.id))}</b>`];
+  rows.push(`<span>${esc([span(p) || (D.family && p.living ? (p.name === 'Living relative' || US && p.id === ROOT ? '' : 'Living') : 'Dates not found'), g <= 1 ? p.birthplace : ''].filter(Boolean).join(' · '))}</span>`);
   if (g === 1) rows.push(`<span>${esc(relShort(n.id))}</span>`);
   if (g === 0 && root !== ROOT) rows.push(`<span>${esc(relShort(n.id))}</span>`);
   if (g <= 3) rows.push(`<span class="rc">${rc ? rc + (rc === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}${!n.more && g <= 2 ? ' · parents not found yet' : ''}</span>`);
@@ -578,7 +580,7 @@ function mountGrid(el, root) {
   inner.innerHTML = `<svg width="${cw}" height="${ch}"><path d="${lines.join('')}" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-width="1.5"/></svg>` + cards.map(c => {
     const st = `left:${c.x}px;top:${c.y}px;width:${CW}px;height:${c.h}px`;
     if (c.empty) return `<div class="cc empty" style="${st}"><span>Not found yet</span></div>`;
-    const p = P[c.id], n = p.records.filter(r => R[r]).length, rows = [sicon(p.status || 'proven',14,true), `<b>${esc(p.name)}</b>`, `<span>${esc(span(p) || (D.family && p.living ? (p.name === 'Living relative' ? '' : 'Living') : 'Dates not found'))}</span>`];
+    const p = P[c.id], n = p.records.filter(r => R[r]).length, rows = [sicon(p.status || 'proven',14,true), `<b>${esc(topName(c.id))}</b>`, `<span>${esc(span(p) || (D.family && p.living ? (p.name === 'Living relative' || US && p.id === ROOT ? '' : 'Living') : 'Dates not found'))}</span>`];
     if (c.h > 70 && p.birthplace) rows.push(`<span>${esc(p.birthplace)}</span>`);
     if (c.h > 92) rows.push(`<span>${esc(c.g ? relShort(c.id) : relation(c.id).replace(/<[^>]+>/g, ''))}</span>`);
     if (c.h > 50) rows.push(`<span class="rc">${n ? n + (n === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}</span>`);
@@ -634,7 +636,7 @@ function timeRows(root) {
 const THIS_YEAR = new Date().getFullYear();
 function timeHTML(root) {
   const rows = timeRows(root), anc = rows.length - 1, lo = Math.min(...rows.map(r => r.eb).filter(Boolean)), bad = rows.filter(r => r.conflict).length, est = rows.filter(r => !r.b).length;
-  return `<div class="tlsum"><span><b>${anc}</b>ancestors of ${esc(first(P[root]))}</span><span><b>${lo}</b>earliest year on the chart</span><span><b>${est}</b>birth years estimated</span>${D.family ? '' : `<span><b style="color:var(--red,#c0392b)">${bad}</b>dates that don't fit</span>`}</div>
+  return `<div class="tlsum"><span><b>${anc}</b>ancestors of ${US && root === ROOT ? 'ours' : esc(first(P[root]))}</span><span><b>${lo}</b>earliest year on the chart</span><span><b>${est}</b>birth years estimated</span>${D.family ? '' : `<span><b style="color:var(--red,#c0392b)">${bad}</b>dates that don't fit</span>`}</div>
   <div class="chartwrap tlwrap" id="tl" data-root="${esc(root)}"><div class="chartin" id="tlin"></div>${zbar()}</div>
   <div class="tlkey"><span><svg width="34" height="12"><rect x="1" y="1" width="32" height="10" rx="5" fill="var(--l0)"/></svg>a life, proven</span><span><svg width="34" height="12"><rect x="1" y="1" width="32" height="10" rx="5" fill="var(--l0)" fill-opacity=".45" stroke="var(--l0)" stroke-dasharray="4 3"/></svg>probable or family</span><span><svg width="34" height="12"><rect x="1" y="1" width="32" height="10" rx="5" fill="none" stroke="var(--l0)" stroke-dasharray="2 3"/></svg>possible</span><span><svg width="34" height="12"><path d="M1 6H33" stroke="var(--soft)" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/></svg>estimated years</span><span><svg width="16" height="14"><path d="M8 0V14" stroke="var(--ink)" stroke-width="2"/></svg>a record we hold</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="#c0392b" stroke-width="2.5"/></svg>dates that don't fit</span></div>
   <p class="hint">Time runs left to right. Each person sits between their own parents; the thin line drops to their child at the year the child was born. Tap a name or a bar to open that person. Drag to move, pinch or + to zoom.</p>`;
@@ -726,17 +728,17 @@ function closeDrawer() { document.getElementById('drawer')?.classList.remove('op
 const KINDWORD = {'Census':'census pages','Civil registrations':'birth, marriage and death registrations','Church registers':'church books','Land and court':'deeds and court papers','Newspapers':'newspapers','Graves':'graves','Books and papers':'family papers','Draft, Social Security and bank':'draft cards, Social Security and bank records'};
 function recKinds() { const n = {}; for (const r of D.records) n[r.cat] = (n[r.cat] || 0) + 1; const w = Object.keys(n).filter(c => KINDWORD[c]).sort((a, b) => n[b] - n[a]).map(c => KINDWORD[c]); return w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w.at(-1) : (w[0] || 'records'); }
 function familyHome(gmax, oldest) {
-  const n = D.people.length, you = esc(first(P[ROOT])), her = P[ROOT].sex === 'F' ? 'her' : 'his';
-  return `<h1>The family of ${esc(P[ROOT].name)}</h1>
-  <p class="lede">This is ${you}'s family as far back as the records go: ${n} people, with a short account of each one and pictures of the ${D.records.length} records that tell us about them.${oldest ? ` The earliest ancestor we can be sure of is <a href="#p-${hid(oldest.id)}">${esc(oldest.name)}</a>, born ${/about|probably/.test(oldest.born) ? 'about' : 'in'} ${yr(oldest.born)}${oldest.birthplace ? ' in ' + esc(oldest.birthplace).replace(/^United/, 'the United') : ''}.` : ''}</p>
+  const n = D.people.length, you = esc(first(P[ROOT])), start = US ? US.start : ROOT;
+  return `<h1>${US ? `The ${esc(surname(P[US.start]))} family` : `The family of ${esc(P[ROOT].name)}`}</h1>
+  <p class="lede">${US ? `This is the family of ${esc(US.who)}, as far back as the records go. When a page says "our", it means the ${esc(US.label.split(' ')[1])} of them. There are ${n} people here, with` : `This is ${you}'s family as far back as the records go: ${n} people, with`} a short account of each one and pictures of the ${D.records.length} records that tell us about them.${oldest ? ` The earliest ancestor we can be sure of is <a href="#p-${hid(oldest.id)}">${esc(oldest.name)}</a>, born ${/about|probably/.test(oldest.born) ? 'about' : 'in'} ${yr(oldest.born)}${oldest.birthplace ? ' in ' + esc(oldest.birthplace).replace(/^United/, 'the United') : ''}.` : ''}</p>
   <h2>Pick a branch</h2>
-  <p class="muted" style="margin-top:-6px">Everyone here comes to ${you} through one of ${her} four grandparents. Start with the one you know.</p>
-  <div class="lines">${LINES.map(L => `<a class="lc" style="--c:${lineColor(L.q)};text-decoration:none;color:inherit" href="#p-${hid(L.gp)}"><h3>${esc(P[L.gp].name)}</h3><div class="who">${you}'s ${esc(L.rel)}${span(P[L.gp]) ? ', ' + esc(span(P[L.gp])) : ''}</div><p class="small" style="margin:.5em 0 0">${L.count - 1 ? `${L.count - 1} of ${P[L.gp].sex === 'F' ? 'her' : 'his'} ancestors found` : 'No ancestors found yet'}${L.oldest && L.oldest.id !== L.gp ? `, back to ${esc(L.oldest.name)}, born ${/about|probably/.test(L.oldest.born) ? 'about ' : ''}${yr(L.oldest.born)}${L.oldest.birthplace ? ' in ' + esc(L.oldest.birthplace) : ''}` : ''}.</p></a>`).join('')}</div>
+  <p class="muted" style="margin-top:-6px">${US ? 'We have four grandparents, and every ancestor here comes through one of them.' : `Everyone here comes to ${you} through one of ${OWN} four grandparents.`} Start with the one you know.</p>
+  <div class="lines">${LINES.map(L => `<a class="lc" style="--c:${lineColor(L.q)};text-decoration:none;color:inherit" href="#p-${hid(L.gp)}"><h3>${esc(P[L.gp].name)}</h3><div class="who">${WHOSE} ${esc(L.rel)}${span(P[L.gp]) ? ', ' + esc(span(P[L.gp])) : ''}</div><p class="small" style="margin:.5em 0 0">${L.count - 1 ? `${L.count - 1} of ${P[L.gp].sex === 'F' ? 'her' : 'his'} ancestors found` : 'No ancestors found yet'}${L.oldest && L.oldest.id !== L.gp ? `, back to ${esc(L.oldest.name)}, born ${/about|probably/.test(L.oldest.born) ? 'about ' : ''}${yr(L.oldest.born)}${L.oldest.birthplace ? ' in ' + esc(L.oldest.birthplace) : ''}` : ''}.</p></a>`).join('')}</div>
   <h2>See everyone at once</h2>
-  <p class="muted" style="margin-top:-6px">${you} is in the middle. Each ring out is one generation older: parents, then grandparents, and so on. Tap a name to read about that person. The striped ones aren't certain yet, and the pale gaps are people we haven't found.</p>
+  <p class="muted" style="margin-top:-6px">${US ? 'The '+esc(US.label.split(' ')[1])+' of us are' : `${you} is`} in the middle. Each ring out is one generation older: parents, then grandparents, and so on. Tap a name to read about that person. The striped ones aren't certain yet, and the pale gaps are people we haven't found.</p>
   ${fanBlock(ROOT)}
   <h2>More ways to look around</h2>
-  <div class="ways"><a class="way" href="#people"><h3>Find someone by name</h3><span class="muted">All ${n} people, with a search box.</span></a><a class="way" href="#family-${hid(ROOT)}"><h3>Walk the family</h3><span class="muted">Start with ${you}, then tap parents, brothers, sisters and children to move around.</span></a><a class="way" href="#map"><h3>Where they lived</h3><span class="muted">A map with a Play button, so you can watch the family move.</span></a><a class="way" href="#records"><h3>See the records</h3><span class="muted">${D.records.length} census pages, certificates, newspapers and gravestones, oldest first.</span></a></div>
+  <div class="ways"><a class="way" href="#people"><h3>Find someone by name</h3><span class="muted">All ${n} people, with a search box.</span></a><a class="way" href="#family-${hid(start)}"><h3>Walk the family</h3><span class="muted">Start with ${esc(first(P[start]))}, then tap parents, brothers, sisters and children to move around.</span></a><a class="way" href="#map"><h3>Where they lived</h3><span class="muted">A map with a Play button, so you can watch the family move.</span></a><a class="way" href="#records"><h3>See the records</h3><span class="muted">${D.records.length} census pages, certificates, newspapers and gravestones, oldest first.</span></a></div>
   <h2>A few things to know</h2>
   <div class="ways"><div class="way"><h3>How sure are we?</h3>${KEYROWS().map(([k, t]) => `<div class="small" style="display:flex;gap:8px;align-items:center;margin:6px 0">${sicon(k, 18)}<span><b>${SWORD[k]}</b>: ${t}</span></div>`).join('')}</div><div class="way"><h3>Names in brackets</h3><span class="muted">A name in brackets is the surname someone was born with. "Mary (Barron) Warren" was born Mary Barron and married a Warren.</span></div><div class="way"><h3>Who isn't here</h3><span class="muted">Cousins and their families aren't included. Living people have no dates or records shown.</span></div></div>`;
 }
@@ -769,7 +771,7 @@ function tree(mode, id = ROOT) {
   if (!P[id]) id = ROOT;
   if (mode === 'chart') return `<h1>Family tree</h1>${tabs('chart', id)}${chartHTML(id)}`;
   if (mode === 'time') return `<h1>Family tree</h1>${tabs('time', id)}${crumb(id, 'time')}${timeHTML(id)}`;
-  return `<h1>Family tree</h1>${tabs('fan', id)}${crumb(id, 'fan')}${id === ROOT ? `<p class="lede">${esc(RL)} is at the centre. ${esc(RL)}'s father's side is on the left, mother's side on the right.${D.family ? ' Each ring out is one generation older.' : ''}</p>` : ''}${keyHTML()}${fanBlock(id, 'height:clamp(340px,min(60vw,calc(100svh - 150px)),720px)')}`;
+  return `<h1>Family tree</h1>${tabs('fan', id)}${crumb(id, 'fan')}${id === ROOT ? `<p class="lede">${US ? `${esc(US.label)} are at the centre. Our` : `${esc(RL)} is at the centre. ${WHOSE}`} father's side is on the left, ${US ? 'our ' : ''}mother's side on the right.${D.family ? ' Each ring out is one generation older.' : ''}</p>` : ''}${keyHTML()}${fanBlock(id, 'height:clamp(340px,min(60vw,calc(100svh - 150px)),720px)')}`;
 }
 function pcard(id, cls = '', link = 'family') {
   const p = P[id]; if (!p) return '';
@@ -796,7 +798,7 @@ function people() {
   const byBorn = (a, b) => (yr(P[a].born) || '9999').localeCompare(yr(P[b].born) || '9999');
   const li = id => { const p = P[id]; return `<li style="--c:${lineColor(quarter[id])}"><a href="#p-${hid(id)}">${esc(p.name)}</a> ${maybe(p) ? `<span class="badge ${esc(st(p))}">${sicon(st(p),16)}${esc(st(p) === 'family' ? 'confirmed by family' : st(p))}</span>` : ''}<div class="muted small">${esc(relShort(id))}${span(p) ? ' · ' + esc(span(p)) : ''}</div></li>`; };
   const groups = [['Direct ancestors', [ROOT, ...anc].filter(ok).sort((a, b) => gen[a] - gen[b] || slot[a] - slot[b])], ['Brothers and sisters', Object.keys(ROLE).filter(i => (ROLE[i] === 'sib' || ROLE[i] === 'sib0') && ok(i)).sort(byBorn)], ['Other relatives', Object.keys(ROLE).filter(i => ROLE[i] === 'other' && ok(i)).sort(byBorn)]];
-  return `<h1>Everyone in the archive</h1><p class="lede">${D.people.length} people, grouped by how they connect to ${esc(RL)}. The coloured edge shows the grandparent line.</p>
+  return `<h1>Everyone in the archive</h1><p class="lede">${D.people.length} people, grouped by how they connect to ${US ? 'us' : esc(RL)}. The coloured edge shows the grandparent line.</p>
   <div class="tools"><input type="search" id="pq" placeholder="Search names and places" value="${esc(peopleQ)}" aria-label="Search people"></div>
   <div class="chips" style="margin-bottom:8px"><button type="button" class="chip${peopleLine === 'all' ? ' on' : ''}" data-line="all">All lines</button>${LINES.map(L => `<button type="button" class="chip${peopleLine === String(L.q) ? ' on' : ''}" data-line="${L.q}"><i class="sw" style="background:${lineColor(L.q)}"></i>${esc(L.name)}</button>`).join('')}</div>
   ${groups.map(([t, ids]) => ids.length ? `<div class="group"><h2>${t} <span class="muted small">${ids.length}</span></h2><ul class="plist">${ids.map(li).join('')}</ul></div>` : '').join('')}`;
@@ -927,8 +929,13 @@ function route() {
 
 function setup(d) {
   D = d; ROOT = d.tree.root; RL = d.tree.rootLabel || 'the root person';
+  WHOSE = whose = `${esc(RL)}'s`; OWN = d.people.find(p => p.id === ROOT).sex === 'F' ? 'her' : 'his';
   for (const p of d.people) P[p.id] = p; for (const r of d.records) R[r.id] = r;
   for (const f of d.families) { for (const c of f.children) if (!childOf[c]) childOf[c] = f; for (const p of f.partners) (famsOf[p] = famsOf[p] || []).push(f); }
+  // tree.together: the site speaks for the root person and their full brothers and sisters alike ("our grandfather"), not for one of them
+  if (d.tree.together && childOf[ROOT]) { const f = childOf[ROOT], n = f.children.length, dad = f.partners.find(x => P[x].sex === 'M') || f.partners[0], word = ['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][n] || n;
+    US = {label: `The ${word} of us`, who: `${f.partners.map(x => first(P[x])).join(' and ')} ${surname(P[dad])}'s ${word} children`, start: dad};
+    WHOSE = 'Our'; whose = OWN = 'our'; }
   gen[ROOT] = 0; slot[ROOT] = 0; const q = [ROOT];
   while (q.length) { const x = q.shift(); const ps = parentsOf(x); ps.forEach((par, k) => { if (par in gen || !P[par]) return; gen[par] = gen[x] + 1; kidOf[par] = x; slot[par] = slot[x] * 2 + (ps.length === 2 ? k : (P[par].sex === 'F' ? 1 : 0)); q.push(par); }); }
   anc = Object.keys(gen).filter(i => i !== ROOT && gen[i] <= MAXG);
