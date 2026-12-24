@@ -3,7 +3,7 @@
    Every pin is one record (or one fact from the tree's own details, said so in the panel).
    Living people never appear: derive_events.py leaves them out. */
 (function () {
-  const W = 1000, H = 620;
+  let W = 1000, H = 620;   // set to the box's own size in pixels when the map starts, so text is never shrunk
   const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js'];
   const KIND = {birth: 'birth', baptism: 'birth', marriage: 'marriage', census: 'residence', residence: 'residence', migration: 'voyage',
     military: 'record', probate: 'record', news: 'record', record: 'record', death: 'death', burial: 'burial'};
@@ -41,27 +41,25 @@
   function html(c) {
     const s = c.summary;
     return `<h1>Where the family lived</h1>
-    <p class="lede" style="max-width:62ch">Every pin is a moment in the family's story, placed where it happened: a birth, a census, a marriage, a grave. Colours are the four grandparent lines, as on the fan chart. Press Play to watch the family move, or tap a place to see its records.</p>
+    <p class="lede" style="max-width:62ch;margin-bottom:10px">Every pin is a birth, a census, a marriage or a grave, placed where it happened. Press Play to watch the family move.</p>
+    <div class="maptop" id="m-lines" role="group" aria-label="Family lines shown"></div>
     <div class="mapctl">
       <button class="btn" id="m-play" type="button">Play</button>
-      <div class="mseg" role="group" aria-label="Speed">${[['.5', '½×'], ['1', '1×'], ['3', '3×'], ['8', '8×']].map(([v, l]) => `<button type="button" data-s="${v}" aria-pressed="${v === '1'}">${l}</button>`).join('')}</div>
-      <label class="yrl" for="m-year">Up to <b id="m-yl"></b></label>
-      <input type="range" id="m-year" step="1">
+      <div class="yrs"><label class="yrl" for="m-year">Up to <b id="m-yl"></b></label><input type="range" id="m-year" step="1"></div>
+      <label>Go to <select id="m-fly"></select></label>
     </div>
-    <div class="mapctl small">
-      <label><input type="checkbox" id="m-trails" checked> Journeys between places</label>
-      <label><input type="checkbox" id="m-alive" checked> Who was alive that year</label>
-      <label><input type="checkbox" id="m-win"> Only the 25 years before</label>
-      <label><input type="checkbox" id="m-graves"> Resting places only</label>
-    </div>
-    <div class="chips" id="m-lines" aria-label="Lines shown"></div>
-    <div class="chips" id="m-fly" aria-label="Go to"></div>
     <div class="mapgrid"><div class="mapbox" id="m-map"><div class="muted" style="padding:30px">Drawing the map…</div></div>
-    <aside class="mapside" id="m-side" aria-live="polite"><h3>Tap a place</h3><p class="muted small">Its records appear here, oldest first. Tap a lifeline below to follow one person.</p></aside></div>
+    <aside class="mapside" id="m-side" aria-live="polite"></aside></div>
+    <details class="mapopt"><summary>Map options</summary>
+      <label><input type="checkbox" id="m-trails" checked> Show journeys between places</label>
+      <label><input type="checkbox" id="m-alive" checked> Show who was alive in the year you pick</label>
+      <label><input type="checkbox" id="m-win"> Show only the 25 years before that year</label>
+      <label><input type="checkbox" id="m-graves"> Show graves only</label>
+      <div class="mapctl" style="margin:4px 0"><span>Play speed</span><div class="mseg" role="group" aria-label="Play speed">${[['.5', '½×'], ['1', '1×'], ['3', '3×'], ['8', '8×']].map(([v, l]) => `<button type="button" data-s="${v}" aria-pressed="${v === '1'}">${l}</button>`).join('')}</div></div>
+    </details>
     <h2 style="margin-top:28px">Lifelines</h2>
     <p class="muted small" style="max-width:62ch">One bar for each person, from birth to death. A tap follows that person on the map; tap again to let go.</p>
     <div class="maptl" id="m-tl"></div>
-    <div class="mapkey" id="m-key"></div>
     <details class="mapnote"><summary>Sizes on this map are true</summary><p>Most web maps use Mercator, which stretches land near the poles: Greenland looks as big as Africa, which is 14 times larger. This map uses an equal-area projection fitted to this family's own places (Albers conic, or Equal Earth when a family spans the world), so every country is shown at its true size. The small world map in the corner shows where you are.</p></details>
     ${c.family ? '' : `<p class="muted small" style="margin-top:14px">${s}</p>`}`;
   }
@@ -86,6 +84,8 @@
   function start(el, c) {
     const {P, esc, hid, first, R, sicon, quarterOf, colorOf, relShort, LINES} = c;
     const places = c.places, items = itemsOf(c);
+    const bx0 = el.querySelector('#m-map'); W = Math.max(300, Math.round(bx0.clientWidth)); H = Math.round(W < 600 ? Math.min(460, innerHeight * .6) : Math.max(420, Math.min(W * .68, innerHeight - 250)));
+    const small = W < 600;
     const years = items.map(i => i.y).filter(Boolean);
     const Y0 = Math.min(...years), Y1 = Math.max(...years, new Date().getFullYear());
     const S = {year: Y1, win: false, graves: false, trails: true, alive: true, speed: 1, timer: null, sel: null, focus: c.focus || null,
@@ -99,7 +99,7 @@
     const [lo0, lo1] = d3.extent(pts, p => p[0]), [la0, la1] = d3.extent(pts, p => p[1]);
     const proj = (lo1 - lo0 > 200 || la0 * la1 < 0 || la1 - la0 > 70) ? d3.geoEqualEarth().rotate([-(lo0 + lo1) / 2, 0])
       : d3.geoConicEqualArea().parallels([la0 + (la1 - la0) / 6, la1 - (la1 - la0) / 6]).rotate([-(lo0 + lo1) / 2, 0]);
-    proj.fitExtent([[40, 40], [W - 90, H - 40]], {type: 'MultiPoint', coordinates: pts});
+    proj.fitExtent(small ? [[26, 60], [W - 30, H - 60]] : [[60, 50], [W - 110, H - 60]], {type: 'MultiPoint', coordinates: pts});
     const path = d3.geoPath(proj);
     const pxy = k => proj([places[k].lon, places[k].lat]);
 
@@ -132,37 +132,38 @@
     const scale = svg.append('g').attr('pointer-events', 'none');
     const bigyear = d3.select(box).append('div').attr('class', 'bigyear');
     // world inset, Equal Earth, with the current view framed
-    const iw = 190, ih = 100, inset = svg.append('g').attr('transform', `translate(14,${H - ih - 14})`).attr('pointer-events', 'none');
+    const iw = 150, ih = 80, inset = svg.append('g').attr('display', small ? 'none' : null).attr('transform', `translate(14,${H - ih - 14})`).attr('pointer-events', 'none');
     const ip = d3.geoEqualEarth().fitExtent([[4, 4], [iw - 4, ih - 4]], {type: 'Sphere'}), ipath = d3.geoPath(ip);
     inset.append('rect').attr('width', iw).attr('height', ih).attr('rx', 6).attr('fill', 'var(--panel)').attr('stroke', 'var(--line)');
     inset.append('path').datum({type: 'Sphere'}).attr('d', ipath).attr('fill', 'var(--m-sea)');
     inset.append('path').datum(topojson.feature(WD, WD.objects.ne_110m_land)).attr('d', ipath).attr('fill', 'var(--m-edge)');
     const ifr = inset.append('path').attr('fill', 'var(--ochre)').attr('fill-opacity', .2).attr('stroke', 'var(--ochre)').attr('stroke-width', 1.5);
     const idot = inset.append('circle').attr('r', 3.5).attr('fill', 'var(--ochre)');
-    inset.append('text').attr('x', iw - 6).attr('y', ih - 6).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', 'var(--soft)').text('Equal Earth');
+    inset.append('text').attr('x', iw - 6).attr('y', ih - 6).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', 'var(--soft)').text('');
 
     let t = d3.zoomIdentity;
     const hint = d3.select(box).append('div').attr('class', 'maphint').text('Use ctrl + scroll (or pinch) to zoom');
     let ht;
+    let occ = [];   // the space pins and their names take up; country and sea names keep clear of it
     function base() {
-      const k = t.k; ctx.selectAll('*').remove(); const placed = [];
+      const k = t.k; ctx.selectAll('*').remove(); const placed = occ.slice();
       const fits = (x, y, w, h) => { const b = [x - w / 2, y - h, x + w / 2, y + 4]; if (b[0] < 4 || b[2] > W - 4 || b[1] < 4 || b[3] > H - 4) return false; if (placed.some(q => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]))) return false; placed.push(b); return true; };
       const lv = Math.log2(k);
       LB.forEach(([type, name, lon, lat, rank]) => { const p = proj([lon, lat]); if (!p) return; const [x, y] = t.apply(p);
         if (type === 'sea') { if (rank > 1 + lv) return; const fs = rank === 0 ? 20 : rank <= 2 ? 14 : 12; if (!fits(x, y, name.length * fs * .55, fs)) return;
           ctx.append('text').attr('x', x).attr('y', y).attr('text-anchor', 'middle').attr('font-size', fs).attr('font-style', 'italic').attr('letter-spacing', rank === 0 ? 3 : 1).attr('fill', 'var(--m-sealab)').text(name); }
-        else if (type === 'rgn') { if (rank > 1.5 + lv) return; if (!fits(x, y, name.length * 7, 13)) return;
-          ctx.append('text').attr('x', x).attr('y', y).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-style', 'italic').attr('letter-spacing', 1).attr('fill', 'var(--m-brown)').attr('opacity', .85).text(name); }
+        else if (type === 'rgn') { if (rank > 1.5 + lv) return; if (!fits(x, y, name.length * 8, 14)) return;
+          ctx.append('text').attr('x', x).attr('y', y).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-style', 'italic').attr('letter-spacing', 1).attr('fill', 'var(--m-brown)').attr('opacity', .85).text(name); }
         else if (type === 'city') { if (k < 2.5 || rank > lv) return; if (!fits(x + 4 + name.length * 3.3, y, name.length * 6.6 + 8, 12)) return;
           ctx.append('circle').attr('cx', x).attr('cy', y).attr('r', 2).attr('fill', 'none').attr('stroke', 'var(--soft)');
-          ctx.append('text').attr('x', x + 5).attr('y', y + 4).attr('font-size', 11).attr('fill', 'var(--soft)').text(name); } });
+          ctx.append('text').attr('x', x + 5).attr('y', y + 4).attr('font-size', 13).attr('fill', 'var(--soft)').text(name); } });
       const ce = proj.invert(t.invert([W / 2, H / 2])), c2 = proj.invert(t.invert([W / 2 + 100, H / 2]));
       const kmPer100 = d3.geoDistance(ce, c2) * 6371, nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000];
       const km = nice.filter(v => v <= kmPer100 * 1.4).pop() || 1, w = km / kmPer100 * 100;
       scale.selectAll('*').remove(); const sx = W - w - 70, sy = H - 18;
       scale.append('rect').attr('x', sx - 6).attr('y', sy - 18).attr('width', w + 60).attr('height', 26).attr('rx', 4).attr('fill', 'var(--panel)').attr('opacity', .85);
       scale.append('path').attr('d', `M${sx},${sy - 4}v5h${w}v-5`).attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-width', 1.5);
-      scale.append('text').attr('x', sx + w + 6).attr('y', sy + 1).attr('font-size', 11).attr('font-weight', 700).attr('fill', 'var(--ink)').text(km >= 1000 ? (km / 1000) + ',000 km' : km + ' km');
+      scale.append('text').attr('x', sx + w + 6).attr('y', sy + 1).attr('font-size', 13).attr('font-weight', 700).attr('fill', 'var(--ink)').text(km >= 1000 ? (km / 1000) + ',000 km' : km + ' km');
       const ring = [[0, 0], [W, 0], [W, H], [0, H]].flatMap(([a, b], i, arr) => { const n = arr[(i + 1) % 4]; return d3.range(0, 1, .25).map(s => proj.invert(t.invert([a + (n[0] - a) * s, b + (n[1] - b) * s]))); }).filter(Boolean);
       ring.push(ring[0]); let poly = {type: 'Polygon', coordinates: [ring]};
       if (d3.geoArea(poly) > 2 * Math.PI) poly = {type: 'Polygon', coordinates: [ring.slice().reverse()]};
@@ -170,7 +171,7 @@
     }
     const zoom = d3.zoom().scaleExtent([.35, 600]).translateExtent([[-2500, -1500], [W + 2500, H + 1500]])
       .filter(e => { if (e.type === 'wheel' && !(e.ctrlKey || e.metaKey)) { hint.classed('on', true); clearTimeout(ht); ht = setTimeout(() => hint.classed('on', false), 1200); return false; } return !e.button; })
-      .on('zoom', e => { t = e.transform; g.attr('transform', t); base(); draw(); });
+      .on('zoom', e => { t = e.transform; g.attr('transform', t); draw(); base(); });
     svg.call(zoom).on('dblclick.zoom', null);
     const zu = d3.select(box).append('div').attr('class', 'mapzoom');
     zu.append('button').attr('type', 'button').attr('aria-label', 'Zoom in').text('+').on('click', () => svg.transition().duration(400).call(zoom.scaleBy, 2.5));
@@ -237,7 +238,7 @@
         .attr('aria-label', d => d.mem.length > 1 ? `${d.mem.length} places, ${d.its.length} records: tap to zoom in` : `${d.name}: ${d.its.length} records`)
         .each(function (d) {
           const gg = d3.select(this); gg.selectAll('*').remove();
-          const n = d.its.length, r = Math.min(16, 4 + Math.sqrt(n) * 3.2) * (d.prec === 'county' ? 1.15 : 1);
+          const n = d.its.length, r = d.r0 = Math.min(18, 5 + Math.sqrt(n) * 3) * (d.prec === 'county' ? 1.15 : 1);
           const qs = d3.rollup(d.its, v => v.length, i => lineKey(i.q));
           if (d.grave) {
             const st = weakest(d.its.map(i => i.st)), cols = [...qs.keys()];
@@ -248,11 +249,11 @@
             if (d.prec === 'county') gg.append('circle').attr('r', r + 5).attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-opacity', .35).attr('stroke-dasharray', '2 2');
             const arc = d3.arc().innerRadius(0).outerRadius(r);
             d3.pie().sort(null).value(v => v[1])([...qs]).forEach(s => gg.append('path').attr('d', arc(s)).attr('fill', colorOf(s.data[0] === 'o' ? undefined : s.data[0])).attr('stroke', 'var(--bg)').attr('stroke-width', 1));
-            if (d.its.filter(i => i.st !== 'proven').length / n > .5) gg.append('circle').attr('r', r * .45).attr('fill', 'var(--bg)').attr('fill-opacity', .8);
+            if (d.its.filter(i => i.st !== 'proven').length / n > .5) gg.append('circle').attr('r', r * (n > 1 && r >= 10 ? .66 : .45)).attr('fill', 'var(--bg)').attr('fill-opacity', .8);
           }
           if (d.mem.length > 1) gg.append('circle').attr('r', r + 3.5).attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-width', 1.6);
           if (S.sel && (S.sel === d.pl || d.mem.some(m => m.pl === S.sel))) gg.append('circle').attr('r', r + 6).attr('fill', 'none').attr('stroke', 'var(--ochre)').attr('stroke-width', 2.5);
-          if (n > 1 && !d.grave) gg.append('text').attr('y', r + 12).attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 700).attr('fill', 'var(--ink)').attr('paint-order', 'stroke').attr('stroke', 'var(--m-land)').attr('stroke-width', 3).text(n);
+          if (n > 1 && !d.grave) { const pale = d.its.filter(i => i.st !== 'proven').length / n > .5; if (r >= 10) gg.append('text').attr('dy', '.35em').attr('text-anchor', 'middle').attr('font-size', n > 99 ? 11.5 : 13).attr('font-weight', 700).attr('fill', pale ? 'var(--ink)' : '#fff').attr('paint-order', 'stroke').attr('stroke', pale ? 'none' : 'rgba(0,0,0,.6)').attr('stroke-width', 3).attr('stroke-linejoin', 'round').text(n); }
         })
         .on('click', (e, d) => { if (d.mem.length > 1) { fly(d.mem.map(m => m.pl)); return; } S.sel = d.pl; side(d.pl, d.its); draw(); })
         .on('keydown', function (e, d) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.dispatchEvent(new MouseEvent('click')); } });
@@ -266,18 +267,34 @@
         .attr('stroke', d => d.l.st === 'family' ? 'var(--s-family)' : 'var(--bg)').attr('stroke-width', d => d.l.st === 'family' ? 2.4 : 1.5)
         .style('cursor', 'pointer').on('click', (e, d) => follow(d.l.pid)).selectAll('title').data(d => [d]).join('title').text(d => `${P[d.l.pid].name}, ${places[d.i.pl].name}, ${d.i.y}`);
       // labels, with simple collision
-      labels.selectAll('*').remove(); const placed = [];
+      labels.selectAll('*').remove(); const placed = cl.map(d => [d.x - d.r0 - 4, d.y - d.r0 - 4, d.x + d.r0 + 4, d.y + d.r0 + 4]).concat(small ? [] : [[8, H - ih - 20, iw + 20, H - 8]], [[W - 170, H - 40, W, H]]);
+      const free = b => b[0] > 4 && b[2] < W - 4 && b[1] > 4 && b[3] < H - 4 && !(b[2] > W - 64 && b[1] < 160) && !placed.some(q => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]));
       cl.filter(d => k > 2.2 || d.its.length >= 4).forEach(d => {
         const name = d.mem.length > 1 ? d.mem.slice().sort((a, b) => b.its.length - a.its.length)[0].name.split(',')[0] + ' area' : d.name.split(',')[0];
-        const w = name.length * 6.3, bx = [d.x + 12, d.y - 7, d.x + 12 + w, d.y + 7];
-        if (bx[2] > W || bx[1] < 0 || placed.some(b => !(bx[2] < b[0] || bx[0] > b[2] || bx[3] < b[1] || bx[1] > b[3]))) return; placed.push(bx);
-        labels.append('text').attr('x', bx[0]).attr('y', d.y + 4).attr('font-size', 12).attr('font-weight', 600).attr('fill', 'var(--ink)').attr('paint-order', 'stroke').attr('stroke', 'var(--m-land)').attr('stroke-width', 3.5).text(name); });
-      halo.forEach(d => labels.append('text').attr('x', d.x).attr('y', d.y + 4).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-style', 'italic').attr('fill', 'var(--soft)').text(d.name.replace(/ \(.*\)/, '')));
+        const w = name.length * 7.1, g0 = d.r0 + 6;
+        // right of the pin, then left, below, above: the first side with room; no room, no name (zooming in makes room)
+        const at = [[d.x + g0, d.y, 'start'], [d.x - g0, d.y, 'end'], [d.x, d.y + g0 + 9, 'middle'], [d.x, d.y - g0 - 8, 'middle']].find(([x, y, an]) => { const l = an === 'start' ? x : an === 'end' ? x - w : x - w / 2; return free([l, y - 8, l + w, y + 8]); });
+        if (!at) return; const [x, y, an] = at, l = an === 'start' ? x : an === 'end' ? x - w : x - w / 2; placed.push([l, y - 8, l + w, y + 8]);
+        labels.append('text').attr('x', x).attr('y', y + 4.5).attr('text-anchor', an).attr('font-size', 13).attr('font-weight', 600).attr('fill', 'var(--ink)').attr('paint-order', 'stroke').attr('stroke', 'var(--m-land)').attr('stroke-width', 4).text(name); });
+      halo.forEach(d => { const name = d.name.replace(/ \(.*\)/, ''), w = name.length * 6.8, b = [d.x - w / 2, d.y - 8, d.x + w / 2, d.y + 8]; if (!free(b)) return; placed.push(b);
+        labels.append('text').attr('x', d.x).attr('y', d.y + 4).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-style', 'italic').attr('fill', 'var(--soft)').text(name); });
+      occ = placed;
       if (S.focus) { const l = lives.find(l => l.pid === S.focus); if (l) labels.append('text').attr('x', W - 20).attr('y', 34).attr('text-anchor', 'end').attr('font-size', 18).attr('font-weight', 700).attr('fill', colorOf(l.q)).attr('paint-order', 'stroke').attr('stroke', 'var(--m-land)').attr('stroke-width', 4).text(`${P[l.pid].name}, ${l.y0}–${l.y1}`); }
       el.querySelector('#m-yl').textContent = S.year;
     }
 
     /* side panel */
+    const swp = (d, x = '') => `<svg width="34" height="24" viewBox="-17 -12 34 24" aria-hidden="true">${d}</svg>`;
+    function intro() {
+      el.querySelector('#m-side').innerHTML = `<h3>Tap a pin to see who was there</h3><p class="muted small" style="margin:0">Their records open here, oldest first.</p><ul>
+        <li>${swp('<circle r="11" fill="var(--l0)"/><text dy=".35em" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">12</text>')}<span>A place, with the number of moments we can put there. Its colours are the family lines.</span></li>
+        <li>${swp('<circle r="8" fill="var(--l0)"/><circle r="11" fill="none" stroke="var(--ink)" stroke-width="1.6"/>')}<span>Several places close together. Tap to zoom in.</span></li>
+        <li>${swp(`<path d="${glyph('burial', 9)}" fill="var(--soft)"/>`)}<span>A grave.</span></li>
+        <li>${swp('<path d="M-15 0H15" stroke="var(--soft)" stroke-width="2.5"/>')}<span>Someone's move from one place to the next.</span></li>
+        <li>${swp('<path d="M-15 0H15" stroke="var(--soft)" stroke-width="2.5" stroke-dasharray="5 4"/>')}<span>From a parent's place to where their child was born.</span></li>
+        <li>${swp('<circle r="8" fill="var(--soft)"/><circle r="5" fill="var(--bg)"/>')}<span>Pale centre: most of these people aren't proven yet.</span></li>
+        <li>${swp('<circle r="10" fill="var(--soft)" fill-opacity=".2" stroke="var(--soft)" stroke-dasharray="3 3"/>')}<span>We only know the county, state or country.</span></li></ul>`;
+    }
     const recLink = id => R[id] ? `<a href="#r-${id}">${R[id].images && R[id].images[0] ? `<img loading="lazy" src="${window.tsrc ? window.tsrc(R[id].images[0].f) : 'thumb/' + esc(R[id].images[0].f)}" data-th="${esc(R[id].images[0].f)}" alt="">` : ''}<span>${c.family ? esc(R[id].title) : 'Record ' + +id.slice(1)}</span></a>` : '';
     function evRow(i, withPlace) {
       const e = i.e, p = P[i.pid];
@@ -306,7 +323,7 @@
         el.querySelector('#m-side').innerHTML = `<h3><a href="#p-${hid(pid)}">${esc(P[pid].name)}</a></h3><p class="muted small">${esc(relShort(pid))} · every placed entry, oldest first. <button type="button" class="linkbtn" id="m-unfollow">Show everyone again</button></p>${its.slice().sort((a, b) => (a.y || 9999) - (b.y || 9999) || ord(a.k) - ord(b.k)).map(i => evRow(i, true)).join('')}`;
         el.querySelector('#m-unfollow').onclick = () => follow(pid);
         fly([...new Set(its.map(i => i.pl))]);
-      } else el.querySelector('#m-side').innerHTML = '<h3>Tap a place</h3><p class="muted small">Its records appear here, oldest first.</p>';
+      } else intro();
       draw(); timeline();
     }
 
@@ -340,23 +357,19 @@
     [['m-trails', 'trails'], ['m-alive', 'alive'], ['m-win', 'win'], ['m-graves', 'graves']].forEach(([id, k]) => { const i = el.querySelector('#' + id); i.checked = S[k]; i.onchange = () => { S[k] = i.checked; draw(); }; });
     const lb = el.querySelector('#m-lines');
     const lineChips = LINES.map(L => [String(L.q), L.name, colorOf(L.q)]).concat(items.some(i => i.q === undefined) ? [['o', 'Others in the tree', 'var(--line)']] : []);
-    lb.innerHTML = '<span class="muted small">Lines:</span>' + lineChips.map(([q, n, col]) => `<button type="button" class="chip" data-q="${q}" aria-pressed="true"><i class="sw" style="background:${col}"></i>${esc(n)}</button>`).join('');
-    lb.onclick = e => { const b = e.target.closest('button'); if (!b) return; const q = b.dataset.q; S.lines.has(q) ? S.lines.delete(q) : S.lines.add(q); b.setAttribute('aria-pressed', S.lines.has(q)); draw(); timeline(); };
+    lb.innerHTML = '<span class="vkl" style="min-width:0">Family line</span><div class="vlines">' + lineChips.map(([q, n, col]) => `<button type="button" class="vline-b" data-q="${q}" aria-pressed="true" title="Show or hide this line"><i class="sw" style="background:${col}"></i>${esc(n)}</button>`).join('') + '</div><span class="muted small">Tap to hide or show a line</span>';
+    lb.onclick = e => { const b = e.target.closest('button'); if (!b) return; const q = b.dataset.q; S.lines.has(q) ? S.lines.delete(q) : S.lines.add(q); b.setAttribute('aria-pressed', S.lines.has(q)); draw(); base(); timeline(); };
     // go-to chips: this tree's own clusters of places (within about 250 km), biggest first
     const cnts = d3.rollup(items, v => v.length, i => i.pl), clusters = [];
     [...cnts].filter(([k]) => !['region', 'country'].includes(places[k].precision)).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => {
       const q = clusters.find(q => d3.geoDistance([places[q.top].lon, places[q.top].lat], [places[k].lon, places[k].lat]) * 6371 < 250);
       if (q) { q.keys.push(k); q.n += n; } else clusters.push({top: k, keys: [k], n}); });
     const fb = el.querySelector('#m-fly'), top6 = clusters.sort((a, b) => b.n - a.n).slice(0, 7);
-    fb.innerHTML = '<span class="muted small">Go to:</span><button type="button" class="chip" data-i="-1">Whole map</button>' + top6.map((q, i) => `<button type="button" class="chip" data-i="${i}">${esc(places[q.top].name.split(',')[0].replace(/ \(.*\)/, ''))}${q.keys.length > 1 ? ' area' : ''}</button>`).join('');
-    fb.onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; fly(i < 0 ? null : top6[i].keys); };
+    fb.innerHTML = '<option value="-1">Whole map</option>' + top6.map((q, i) => `<option value="${i}">${esc(places[q.top].name.split(',')[0].replace(/ \(.*\)/, ''))}${q.keys.length > 1 ? ' area' : ''}</option>`).join('');
+    fb.onchange = () => fly(+fb.value < 0 ? null : top6[+fb.value].keys);
 
-    /* key */
-    el.querySelector('#m-key').innerHTML = `<div><h3>Colour: the line</h3>${lineChips.map(([q, n, col]) => `<div class="small"><i class="sw" style="background:${col}"></i>${esc(n)}</div>`).join('')}<div class="small muted" style="margin-top:6px">A pin with several colours holds records from several lines.</div></div>
-      <div><h3>Shape: kind of record</h3>${Object.entries(KINDWORD).map(([k, w]) => `<div class="small"><svg width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><path d="${glyph(k, 8)}" fill="currentColor"/></svg> ${esc(w)}</div>`).join('')}<div class="small muted" style="margin-top:6px">On the map, graves show as headstones; everything else is a round pin.</div></div>
-      <div><h3>How sure</h3>${['proven', 'family', 'probable', 'possible'].map(s => `<div class="small">${sicon(s, 16, true)} ${esc({proven: 'Proven', family: 'Confirmed by family', probable: 'Probable', possible: 'Possible'}[s])}</div>`).join('')}<div class="small muted" style="margin-top:6px">A pin with a pale centre: most of its people are not proven yet. A dotted ring: the place is known only to its township or county. A soft halo: only the state or country is known.</div></div>`;
-
-    draw(); timeline();
+    intro();
+    draw(); base(); timeline();
     if (S.focus) { const f = S.focus; S.focus = null; follow(f); }
   }
 
