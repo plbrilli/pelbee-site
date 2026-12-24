@@ -42,14 +42,14 @@
     const s = c.summary;
     return `<h1>Where the family lived</h1>
     <p class="lede" style="max-width:62ch;margin-bottom:10px">Every pin is a birth, a census, a marriage or a grave, placed where it happened. Press Play to watch the family move.</p>
-    <div class="maptop" id="m-lines" role="group" aria-label="Family lines shown"></div>
+    <div class="mapfirst"><div class="maptop" id="m-lines" role="group" aria-label="Family lines shown"></div>
     <div class="mapctl">
       <button class="btn" id="m-play" type="button">Play</button>
       <div class="yrs"><label class="yrl" for="m-year">Up to <b id="m-yl"></b></label><input type="range" id="m-year" step="1"></div>
       <label>Go to <select id="m-fly"></select></label>
     </div>
     <div class="mapgrid"><div class="mapbox" id="m-map"><div class="muted" style="padding:30px">Drawing the map…</div></div>
-    <aside class="mapside" id="m-side" aria-live="polite"></aside></div>
+    <aside class="mapside" id="m-side" aria-live="polite"></aside></div></div>
     <details class="mapopt"><summary>Map options</summary>
       <label><input type="checkbox" id="m-trails" checked> Show journeys between places</label>
       <label><input type="checkbox" id="m-alive" checked> Show who was alive in the year you pick</label>
@@ -84,7 +84,7 @@
   function start(el, c) {
     const {P, esc, hid, first, R, sicon, quarterOf, colorOf, relShort, LINES} = c;
     const places = c.places, items = itemsOf(c);
-    const bx0 = el.querySelector('#m-map'); W = Math.max(300, Math.round(bx0.clientWidth)); H = Math.round(W < 600 ? Math.min(460, innerHeight * .6) : Math.max(420, Math.min(W * .68, innerHeight - 250)));
+    const bx0 = el.querySelector('#m-map'); W = Math.max(300, Math.round(bx0.clientWidth)); H = Math.round(W < 600 ? Math.min(460, innerHeight * .6) : Math.max(420, Math.min(W * .68, innerHeight - 326)));
     const small = W < 600;
     const years = items.map(i => i.y).filter(Boolean);
     const Y0 = Math.min(...years), Y1 = Math.max(...years, new Date().getFullYear());
@@ -137,8 +137,8 @@
     inset.append('rect').attr('width', iw).attr('height', ih).attr('rx', 6).attr('fill', 'var(--panel)').attr('stroke', 'var(--line)');
     inset.append('path').datum({type: 'Sphere'}).attr('d', ipath).attr('fill', 'var(--m-sea)');
     inset.append('path').datum(topojson.feature(WD, WD.objects.ne_110m_land)).attr('d', ipath).attr('fill', 'var(--m-edge)');
-    const ifr = inset.append('path').attr('fill', 'var(--ochre)').attr('fill-opacity', .2).attr('stroke', 'var(--ochre)').attr('stroke-width', 1.5);
-    const idot = inset.append('circle').attr('r', 3.5).attr('fill', 'var(--ochre)');
+    const ifr = inset.append('path').attr('fill', 'var(--green)').attr('fill-opacity', .2).attr('stroke', 'var(--green)').attr('stroke-width', 1.5);
+    const idot = inset.append('circle').attr('r', 3.5).attr('fill', 'var(--green)');
     inset.append('text').attr('x', iw - 6).attr('y', ih - 6).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', 'var(--soft)').text('');
 
     let t = d3.zoomIdentity;
@@ -252,7 +252,7 @@
             if (d.its.filter(i => i.st !== 'proven').length / n > .5) gg.append('circle').attr('r', r * (n > 1 && r >= 10 ? .66 : .45)).attr('fill', 'var(--bg)').attr('fill-opacity', .8);
           }
           if (d.mem.length > 1) gg.append('circle').attr('r', r + 3.5).attr('fill', 'none').attr('stroke', 'var(--ink)').attr('stroke-width', 1.6);
-          if (S.sel && (S.sel === d.pl || d.mem.some(m => m.pl === S.sel))) gg.append('circle').attr('r', r + 6).attr('fill', 'none').attr('stroke', 'var(--ochre)').attr('stroke-width', 2.5);
+          if (S.sel && (S.sel === d.pl || d.mem.some(m => m.pl === S.sel))) gg.append('circle').attr('r', r + 6).attr('fill', 'none').attr('stroke', 'var(--green)').attr('stroke-width', 2.5);
           if (n > 1 && !d.grave) { const pale = d.its.filter(i => i.st !== 'proven').length / n > .5; if (r >= 10) gg.append('text').attr('dy', '.35em').attr('text-anchor', 'middle').attr('font-size', n > 99 ? 11.5 : 13).attr('font-weight', 700).attr('fill', pale ? 'var(--ink)' : '#fff').attr('paint-order', 'stroke').attr('stroke', pale ? 'none' : 'rgba(0,0,0,.6)').attr('stroke-width', 3).attr('stroke-linejoin', 'round').text(n); }
         })
         .on('click', (e, d) => { if (d.mem.length > 1) { fly(d.mem.map(m => m.pl)); return; } S.sel = d.pl; side(d.pl, d.its); draw(); })
@@ -279,13 +279,16 @@
       halo.forEach(d => { const name = d.name.replace(/ \(.*\)/, ''), w = name.length * 6.8, b = [d.x - w / 2, d.y - 8, d.x + w / 2, d.y + 8]; if (!free(b)) return; placed.push(b);
         labels.append('text').attr('x', d.x).attr('y', d.y + 4).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-style', 'italic').attr('fill', 'var(--soft)').text(name); });
       occ = placed;
-      if (S.focus) { const l = lives.find(l => l.pid === S.focus); if (l) labels.append('text').attr('x', W - 20).attr('y', 34).attr('text-anchor', 'end').attr('font-size', 18).attr('font-weight', 700).attr('fill', colorOf(l.q)).attr('paint-order', 'stroke').attr('stroke', 'var(--m-land)').attr('stroke-width', 4).text(`${P[l.pid].name}, ${l.y0}–${l.y1}`); }
+      if (S.focus) { const l = lives.find(l => l.pid === S.focus); if (l) labels.append('text').attr('x', 16).attr('y', 32).attr('font-size', W < 500 ? 15 : 18).attr('font-weight', 700).attr('fill', colorOf(l.q)).attr('paint-order', 'stroke').attr('stroke', 'var(--m-land)').attr('stroke-width', 4).text(`${P[l.pid].name}, ${l.y0}–${l.y1}`); }
       el.querySelector('#m-yl').textContent = S.year;
     }
 
     /* side panel */
     const swp = (d, x = '') => `<svg width="34" height="24" viewBox="-17 -12 34 24" aria-hidden="true">${d}</svg>`;
+    // on a phone the details open straight under the map
+    function showSide() { const s = el.querySelector('#m-side'); s.classList.add('has'); }
     function intro() {
+      el.querySelector('#m-side').classList.remove('has');
       el.querySelector('#m-side').innerHTML = `<h3>Tap a pin to see who was there</h3><p class="muted small" style="margin:0">Their records open here, oldest first.</p><ul>
         <li>${swp('<circle r="11" fill="var(--l0)"/><text dy=".35em" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">12</text>')}<span>A place, with the number of moments we can put there. Its colours are the family lines.</span></li>
         <li>${swp('<circle r="8" fill="var(--l0)"/><circle r="11" fill="none" stroke="var(--ink)" stroke-width="1.6"/>')}<span>Several places close together. Tap to zoom in.</span></li>
@@ -311,6 +314,7 @@
     function side(pl, its) {
       const p = places[pl], seen = new Set();
       const list = its.slice().sort((a, b) => (a.y || 9999) - (b.y || 9999) || ord(a.k) - ord(b.k)).filter(i => { const key = i.e.id + i.pid; if (seen.has(key)) return false; seen.add(key); return true; });
+      showSide();
       el.querySelector('#m-side').innerHTML = `<h3>${esc(p.name)}</h3><p class="muted small">${esc(PREC[p.precision])} · ${list.length} ${list.length === 1 ? 'entry' : 'entries'}${S.year < Y1 ? ' up to ' + S.year : ''}</p>${list.map(i => evRow(i, false)).join('')}
         ${c.family ? '' : `<p class="muted small" style="margin-top:12px">Where this pin sits: ${esc(p.how)}.</p>`}`;
     }
@@ -320,6 +324,7 @@
         const l = lives.find(l => l.pid === pid);
         if (l && S.year < l.y1) setYear(l.y1);
         const its = items.filter(i => i.pid === pid);
+        showSide();
         el.querySelector('#m-side').innerHTML = `<h3><a href="#p-${hid(pid)}">${esc(P[pid].name)}</a></h3><p class="muted small">${esc(relShort(pid))} · every placed entry, oldest first. <button type="button" class="linkbtn" id="m-unfollow">Show everyone again</button></p>${its.slice().sort((a, b) => (a.y || 9999) - (b.y || 9999) || ord(a.k) - ord(b.k)).map(i => evRow(i, true)).join('')}`;
         el.querySelector('#m-unfollow').onclick = () => follow(pid);
         fly([...new Set(its.map(i => i.pl))]);
@@ -341,7 +346,7 @@
         l.its.filter(i => i.k === 'burial').forEach(i => s += `<path d="${glyph('burial', 3.5)}" transform="translate(${x(i.y)},${y + 5})" fill="var(--ink)"/>`);
         if (S.focus === l.pid) s += `<text x="${x(l.y1) + 6}" y="${y + 9}" font-size="12" font-weight="700" fill="var(--ink)">${esc(P[l.pid].name)}</text>`;
         s += '</g>'; });
-      s += `<line x1="${x(S.year)}" x2="${x(S.year)}" y1="${top - 6}" y2="${h}" stroke="var(--ochre)" stroke-width="2.5"/></svg>`;
+      s += `<line x1="${x(S.year)}" x2="${x(S.year)}" y1="${top - 6}" y2="${h}" stroke="var(--green)" stroke-width="2.5"/></svg>`;
       tl.innerHTML = s;
       tl.onclick = e => { const gg = e.target.closest('g[data-p]'); if (gg) follow(gg.dataset.p); };
     }
