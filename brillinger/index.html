@@ -44,7 +44,7 @@ main{max-width:1180px;margin:auto;padding:28px max(4vw,16px) 80px}
 .keyst{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:10px 0 0}.keyst span{display:inline-flex;align-items:center;gap:6px}.keyst b{font-weight:600}
 .chip .si{margin-left:-3px}
 .pc{position:relative}.pc>.si{position:absolute;right:8px;top:9px}.pc b{padding-right:20px}
-.chartin .cc>.si{position:absolute;left:auto;right:6px;top:6px;overflow:hidden}.cc b{padding-right:16px}
+.chartin .cc>.si,.ccm>.si{position:absolute;left:auto;right:6px;top:6px;overflow:hidden}.cc b{padding-right:16px}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:10px 0}
 /* one key for the fan, the chart and the timeline, always above the picture and kept in full screen */
 .viz{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
@@ -78,7 +78,7 @@ button.vline-b[aria-pressed=true]{border-color:var(--ink);background:var(--panel
 .pick{position:relative;margin-top:22px;max-width:400px}.pick label{display:block;font-weight:600;margin-bottom:6px}.pick input{width:100%;min-height:48px;border-color:var(--soft)}
 .pick ul{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);position:absolute;left:0;right:0;z-index:4;box-shadow:0 8px 24px #0002}.pick ul:empty{display:none}
 .pick li a{display:block;padding:8px 10px;border-radius:7px;text-decoration:none;color:var(--ink);line-height:1.3}.pick li a:hover,.pick li a:focus{background:var(--greenbg)}.pick li span{display:block;font-size:14px;color:var(--soft)}
-@media(min-width:701px) and (max-width:999px){.viz .fan{height:calc((100vw - 48px)/2 + 24px)}.vk-c{margin-top:6px}.vk-c .hint{margin:0}}@media(max-width:700px){.vitals{gap:12px}}.homefan{display:flex;flex-direction:column}.homefan .vkey{order:3;border-top:1px solid var(--line)}.homefan .fanwrap{border-top:0;border-radius:0}.homefan [data-z="1.5"],.homefan [data-z="0.67"],.homefan [data-z="0"]{display:none}.hero{display:grid;gap:22px}.hero .lede{margin:0;font-size:18px}.hero .lede+.lede{margin-top:12px}
+@media(min-width:701px) and (max-width:999px){.viz .fan{height:calc((100vw - 48px)/2 + 24px)}.vk-c{margin-top:6px}.vk-c .hint{margin:0}}@media(max-width:700px){.vitals{gap:12px}}.homefan{display:flex;flex-direction:column}.homefan .vkey{order:3;border-top:1px solid var(--line)}.homefan .fanwrap,.homefan .chartwrap{border-top:0;border-radius:0}.homefan .chartwrap{height:clamp(400px,calc(100svh - 360px),620px)}.homefan [data-z="1.5"],.homefan [data-z="0.67"],.homefan [data-z="0"]{display:none}.hero{display:grid;gap:22px}.hero .lede{margin:0;font-size:18px}.hero .lede+.lede{margin-top:12px}
 @media(min-width:1000px){.hero{grid-template-columns:minmax(300px,370px) minmax(0,1fr);gap:44px;align-items:center}.hero .fan{height:clamp(300px,min(calc((100vw - 470px)/2 + 20px),calc(100svh - 250px)),660px)}}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end;margin:0 0 12px}
 .ctl label,.ctl .f{display:grid;gap:3px;font-size:14px;color:var(--soft)}
@@ -215,6 +215,19 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--green);font-weight:50
 .cc.g0 b{font-family:Newsreader,serif;font-size:20px;white-space:normal;line-height:1.1}
 @media(max-width:600px){.cc{padding:5px 6px 5px 10px}.cc span{white-space:normal}}.cc span{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc .rc{font-weight:500}.rci{vertical-align:-2px;margin-right:4px}
+.flg{display:none}body:not(.flags) .flk{display:none!important}.flags .flg{display:inline-flex;vertical-align:-2px;margin-right:6px}.vki .eg.pill{display:inline-flex;align-items:center;gap:3px}.fp{border-radius:2px;display:block}
+.fs{font:600 13px/16px "Public Sans",sans-serif;font-style:normal;padding:0 4px;border:1px solid currentColor;border-radius:4px;color:var(--soft)}
+.flt{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;min-height:44px;cursor:pointer}.flt input{width:18px;height:18px;margin:0;accent-color:var(--green)}
+@media(max-width:600px){.flags .cc.g4 .flg{display:flex;margin:2px 0 0}}
+.cc.hs .rc,.cc.hs .ccm>span:last-child{padding-right:46px}
+.ccm{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+.sibp{position:absolute;right:7px;height:22px;padding:0 7px 0 5px;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--soft);font:600 13px/1 "Public Sans",sans-serif;cursor:pointer}
+.sibp::after{content:"";position:absolute;inset:-9px -7px}.sibp:hover,.sibp[aria-expanded=true]{border-color:var(--green);color:var(--green)}.sibp.low{right:19px}
+.cc .sibs{margin:6px 0 0 -4px;padding-top:5px;border-top:1px solid var(--line)}
+.sibr{display:block;width:100%;margin:0;padding:4px;border:0;border-radius:6px;background:none;color:var(--ink);font:500 13px/18px "Public Sans",sans-serif;text-align:left;cursor:pointer;overflow-wrap:anywhere}.sibr:hover{background:var(--panel);color:var(--green)}
+.cc .sibr i,.sibd i{font-style:normal;font-weight:400;color:var(--soft);white-space:nowrap}.sibr .si{position:static;vertical-align:-2px;margin-right:3px}
+.cc .sibf{display:block;padding:3px 4px 0;font-size:13px;line-height:18px;white-space:normal}
+.sibd{margin:6px 0}.sibd summary{cursor:pointer;min-height:32px;line-height:32px;font-weight:600;color:var(--green)}.sibd ul{list-style:none;margin:0 0 4px;padding:0 0 0 16px}.sibd li{padding:5px 0}
 .cc.empty{border-style:dashed;color:var(--soft);background:transparent;cursor:default;border-left-width:1px}
 .cc.empty.hid{border-color:var(--ochre);color:var(--ochre)}
 .more{position:absolute;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--green);font:600 18px "Public Sans",sans-serif;cursor:pointer}
@@ -223,7 +236,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--green);font-weight:50
 .cc>*{flex:none}
 .cc b.two{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}@media(max-width:600px){.cc.g0 b.two{font-size:15px;line-height:1.1}.cc.g0.rootc b{padding-right:0}.cc b.two{-webkit-line-clamp:3}}
 /* zoomed far out, where no name can be read: boxes fill with their family line, unproven ones are striped as in the fan */
-.chartin.far .cc[data-id]{background:var(--c);border-color:var(--c)}.chartin.far .cc[data-id]>*,.chartin.far .tog,.chartin.far .cc.empty{visibility:hidden}.chartin.far>svg path{stroke-width:9;stroke-opacity:.5}
+.chartin.far .cc[data-id]{background:var(--c);border-color:var(--c)}.chartin.far .cc[data-id]>*,.chartin.far .cc[data-id] .sibr,.chartin.far .tog,.chartin.far .cc.empty{visibility:hidden}.chartin.far>svg path{stroke-width:9;stroke-opacity:.5}
 .chartin.far .cc.duo{background:linear-gradient(var(--c),var(--c2))}.chartin.far .cc.rootc{background:light-dark(#24453c,#3b6a5a)}
 .chartin.far .cc.maybe{border:0;border-left:44px solid var(--c);background:repeating-linear-gradient(135deg,var(--ochrebg) 0 14px,color-mix(in srgb,var(--ochre) 60%,var(--ochrebg)) 14px 24px)}
 .cc.new{animation:glow 1.8s ease-out}
@@ -286,7 +299,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--green);font-weight:50
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="#home">The Brillinger family</a>
-  <nav class="nav"><a href="#home" data-n="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a><a href="#tree" data-n="tree"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19a9 9 0 0 1 18 0zM8 19a4 4 0 0 1 8 0M12 10v5M5.6 12.6l3.6 3.6M18.4 12.6l-3.6 3.6"/></svg>Tree</a><a href="#people" data-n="people"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M15.500 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.300.7 3.500 2.600 3.500 5.500"/></svg>People</a><a href="#records" data-n="records"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Records</a><a href="#map" data-n="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Map</a></nav>
+  <nav class="nav"><a href="#home" data-n="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a><a href="#tree" data-n="tree"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12h3M12 6v12M12 6h3M12 18h3"/><rect x="3" y="9.500" width="6" height="5" rx="1"/><rect x="15" y="3.500" width="6" height="5" rx="1"/><rect x="15" y="15.500" width="6" height="5" rx="1"/></svg>Tree</a><a href="#people" data-n="people"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M15.500 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.300.7 3.500 2.600 3.500 5.500"/></svg>People</a><a href="#records" data-n="records"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Records</a><a href="#map" data-n="map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>Map</a></nav>
 </div></header>
 <script src="map/map.js"></script>
 <main id="app"><p class="muted">Loading the family records…</p></main>
@@ -335,9 +348,9 @@ function vkey(kind, root, extra = '') {
   const certain = kind === 'fan' ? it('<i class="sw" style="background:var(--soft)"></i>', 'Plain colour: proven') + (un ? it('<i class="sw maybe"></i>', 'Striped: not proven yet') : '') + it('<i class="sw gap"></i>', 'Blank: not found yet')
     : kind === 'time' ? it(bar(1), 'Solid bar: proven') + (sts.has('probable') || sts.has('family') ? it(bar(.4, '4 3'), sts.has('family') ? 'Pale bar: probable, or the family told us' : 'Pale bar: probable') : '') + (sts.has('possible') ? it(bar(0, '2 3'), 'Hollow bar: possible') : '')
     : sure.map(([k]) => it(sicon(k, 20), SWORD[k])).join('');
-  const marks = kind === 'chart' ? (un ? it('<i class="eg box"></i>', 'Dashed or striped: not proven yet') : '') + it(`<span class="eg rc">${RCI}4</span>`, 'How many records we have') + (chartLayout === 'grid' ? '' : it('<span class="eg pill">+28</span>', 'Open 28 more ancestors') + it('<span class="eg pill">−</span>', 'Fold them away'))
+  const marks = kind === 'chart' ? (un ? it('<i class="eg box"></i>', 'Dashed or striped: not proven yet') : '') + it(`<span class="eg rc">${RCI}4</span>`, 'How many records we have') + it(`<span class="eg pill">${SIBI}3</span>`, 'Brothers and sisters: tap to list them') + (chartLayout === 'grid' ? '' : it('<span class="eg pill">+28</span>', 'Open 28 more ancestors') + it('<span class="eg pill">−</span>', 'Fold them away'))
     : kind === 'time' ? it('<svg width="12" height="16" aria-hidden="true"><path d="M6 0V16" stroke="var(--ink)" stroke-width="2"/></svg>', 'A record') + it('<svg width="34" height="12" aria-hidden="true"><path d="M1 6H33" stroke="var(--soft)" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/></svg>', 'Years we estimated') + it('<svg width="18" height="18" aria-hidden="true"><path d="M9 0V18" stroke="var(--soft)" stroke-width="1.5"/><circle cx="9" cy="4" r="3" fill="var(--soft)"/></svg>', 'Joins a parent to the year their child was born') + it('<i class="sw" style="background:color-mix(in srgb,var(--ink) 10%,transparent)"></i>', 'World events') + (D.family ? '' : it('<svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#c0392b" stroke-width="2.5"/></svg>', "Dates that don't fit")) : '';
-  return `<div class="vkey">${Ls.length ? `<div class="vk vk-a"><div class="vkr"><span class="vkl">Family line</span><div class="vlines" role="group" aria-label="Pick out one family line">${Ls.map(L => one ? lineBtn(L, 'span') : lineBtn(L, 'button', `data-hlq="${L.q}" aria-pressed="false" title="Pick out this line"`)).join('')}</div></div></div>` : ''}<div class="vk vk-b"><div class="vkr"><span class="vkl">How sure we are</span>${certain}</div>${marks ? `<div class="vkr"><span class="vkl">Other marks</span>${marks}</div>` : ''}</div>${extra ? `<div class="vk vk-c">${extra}</div>` : ''}</div>`;
+  return `<div class="vkey">${Ls.length ? `<div class="vk vk-a"><div class="vkr"><span class="vkl">Family line</span><div class="vlines" role="group" aria-label="Pick out one family line">${Ls.map(L => one ? lineBtn(L, 'span') : lineBtn(L, 'button', `data-hlq="${L.q}" aria-pressed="false" title="Pick out this line"`)).join('')}</div></div></div>` : ''}<div class="vk vk-b"><div class="vkr"><span class="vkl">How sure we are</span>${certain}</div>${marks ? `<div class="vkr"><span class="vkl">Other marks</span>${marks}</div>` : ''}${kind === 'time' ? '' : (cs => cs.length ? `<div class="vkr flk"><span class="vkl">Born in</span>${cs.map(c => it(flagPic(c), (FLAGN[c] || STATEN[c]).replace('the U', 'U'))).join('')}</div>` : '')([...new Set([...seen].map(i => flagCode(P[i])).filter(Boolean))])}</div>${extra ? `<div class="vk vk-c">${extra}</div>` : ''}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-hlq]'); if (!b) return; const v = b.closest('.viz'), on = v.dataset.hl !== b.dataset.hlq;
   if (on) v.dataset.hl = b.dataset.hlq; else delete v.dataset.hl;
@@ -357,6 +370,27 @@ function siblings(id) {
   for (const par of f.partners) for (const g of famsOf[par] || []) if (g !== f) for (const c of g.children) if (c !== id && !full.includes(c)) half.add(c);
   return {full, half:[...half]};
 }
+// Brothers and sisters on the charts: a small count in the corner of a box, and the list opens under the name when it is tapped.
+const SIBI = '<svg width="15" height="13" viewBox="0 0 15 13" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3.400" r="2.600"/><path d="M.4 12c0-3 1.900-4.800 4.600-4.800S9.600 9 9.600 12z"/><circle cx="10.800" cy="4.200" r="2.100"/><path d="M10.900 12h3.700c0-2.700-1.500-4.300-3.800-4.300-.5 0-1 .1-1.400.3 1 .9 1.500 2.300 1.500 4z"/></svg>';
+const sibCount = n => n === 1 ? '1 brother or sister' : `${n} brothers and sisters`;
+const sibNm = (id, x) => { const n = P[x].name, sn = surname(P[id]); return n.endsWith(' ' + sn) && n.split(/\s+/).length > 1 ? n.slice(0, -sn.length - 1) : n; };
+function sibRows(id) {
+  if (US && id === ROOT) return {rows: [], cut: 0};   // they are the "us" at the start of the tree already
+  const f = childOf[id], sib = siblings(id), lim = chartCert === 'all' ? 9 : chartCert === 'proven' ? 0 : 2, by = (a, b) => (+yr(P[a].born) || 9999) - (+yr(P[b].born) || 9999);
+  const row = half => x => { const g = half ? childOf[x] : f, a = st(P[x]), b = (g && g.status) || 'proven'; return {x, half, rk: Math.max(RK[a], RK[b]), name: sibNm(id, x), info: [span(P[x]) || (P[x].living && !P[x].maybe ? 'Living' : ''), half ? 'half-' + sibWord(P[x]) : ''].filter(Boolean).join(', ')}; };
+  const all = [...sib.full.sort(by).map(row(false)), ...sib.half.sort(by).map(row(true))], rows = all.filter(o => o.rk <= lim);
+  return {rows, cut: all.length - rows.length, foot: !famDone(f) ? 'There may be more' : sib.half.length ? 'No other full brothers or sisters' : 'Complete list'};
+}
+// the list for a box that is w wide, and how much taller it makes the box
+function sibOpen(id, w) {
+  const {rows, cut, foot} = sibRows(id), foots = [foot, cut ? `${cut} less certain ${cut === 1 ? 'one is' : 'ones are'} hidden` : ''].filter(Boolean);
+  const html = `<div class="sibs">${rows.map(o => `<button type="button" class="sibr" data-sib="${esc(o.x)}" title="${esc(P[o.x].name)}">${maybe(P[o.x]) ? sicon(st(P[o.x]), 13, true) : ''}${esc(o.name)}${o.info ? ' ' + o.info.split(', ').map(t => `<i>${esc(t)}</i>`).join(', ') : ''}</button>`).join('')}${foots.map(t => `<span class="sibf">${t}</span>`).join('')}</div>`;
+  const m = document.createElement('div'); m.className = 'chartin'; m.style.visibility = 'hidden'; m.innerHTML = `<div class="cc so" style="width:${w}px">${html}</div>`; document.body.append(m); const h = m.querySelector('.sibs').offsetHeight + 8; m.remove();
+  return {h, html};
+}
+const sibPill = (id, base, low, key) => { const n = sibRows(id).rows.length, on = chartSibs.has(id); return n ? `<button type="button" class="sibp${low ? ' low' : ''}" data-sibs="${esc(id)}" data-sk="${key}" aria-expanded="${on}" style="top:${base - 29}px" aria-label="${on ? 'Hide' : 'Show'} ${sibCount(n)} of ${esc(first(P[id]))}" title="${sibCount(n)}">${SIBI}${n}</button>` : ''; };
+const sibDrawer = id => { const cert = chartCert; chartCert = 'all'; const {rows, foot} = sibRows(id); chartCert = cert;
+  return rows.length ? `<details class="sibd"><summary>${sibCount(rows.length)}</summary><ul>${rows.map(o => `<li><a href="#p-${hid(o.x)}">${esc(P[o.x].name)}</a> <i>${esc(o.info)}</i></li>`).join('')}<li class="muted small">${foot}</li></ul></details>` : ''; };
 function ancChain(id) { const words = []; let cur = id; while (cur !== ROOT && kidOf[cur]) { words.unshift(P[cur].sex === 'F' ? 'mother' : 'father'); cur = kidOf[cur]; } return words; }
 function ancWord(g, sex) { const w = sex === 'F' ? 'mother' : 'father'; return g === 1 ? w : g === 2 ? 'grand' + w : g === 3 ? 'great-grand' + w : g === 4 ? 'great-great-grand' + w : `${g - 2}x great-grand${w}`; }
 function uncleWord(g, sex) { const w = sex === 'F' ? 'aunt' : 'uncle'; return g === 1 ? w : g === 2 ? 'great-' + w : g === 3 ? 'great-great-' + w : `${g - 1}x great-${w}`; }
@@ -451,7 +485,11 @@ function makeFan(W, H, root, max = MAXG, side = 'both') {
       const lines = []; let two = false; if (w(full) <= L) lines.push(full); else if (n2 && w(n1) <= L && w(n2) <= L && T >= fs * 2.6 + 4) { lines.push(n1, n2); two = true; } else if (w(n1) <= L && !/'s$/.test(n1)) lines.push(n1); else continue;
       if (!two && yrs && w(yrs, fs * .88) <= L && T >= fs * 2.6 + 6) lines.push(yrs);
       const [tx, ty] = pt(rm, am); let rot = tang ? 90 - am * 180 / Math.PI : -am * 180 / Math.PI; if (!tang && am > Math.PI / 2) rot += 180;
-      o += `<g${dq(qset(sg.id))} transform="rotate(${rot} ${tx} ${ty})">${lines.map((t, j) => `<text x="${tx}" y="${ty + (j - (lines.length - 1) / 2) * fs * 1.25 * k}" dy=".35em" text-anchor="middle" font-size="${(j && !two ? fs * .88 : fs) * k}" font-weight="${j && !two ? 400 : 600}" fill="${ink}">${esc(t)}</text>`).join('')}</g>`; break; }
+      const fc = flagsOn ? flagCode(p) : '', hgt = () => fs * 1.25 * lines.length; if (fc && lines.length > 1 && !two && T < hgt() + 14) lines.pop();   // the flag matters more than the years when it is switched on
+      const wide = Math.max(...lines.map((t, j) => w(t, j && !two ? fs * .88 : fs))), z = T >= hgt() + 22 || wide + 28 <= L ? 1 : .72, over = T >= hgt() + 4 + 14 * z, side0 = !over && wide + 5 + 21 * z <= L; let pic = '';   // a flag above the name, or beside it, where there is room
+      if (fc && (over || side0)) { const px = side0 ? -(wide + 5 + 21 * z) / 2 : -10.5 * z, py = side0 ? -7 * z : -hgt() / 2 - 8 * z; pic = `<g transform="translate(${tx} ${ty}) scale(${k}) translate(${px} ${py}) scale(${z})"><title>${flagWord(p, fc)}</title>${FLAGP[fc] ? FLAGP[fc] + '<path d="M0 0h21v14H0z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".7"/>' : `<rect x="-1.5" y="-.5" width="24" height="15" rx="4" fill="none" stroke="${ink}" stroke-opacity=".8"/><text x="10.5" y="7.200" dy=".35em" text-anchor="middle" font-size="12" font-weight="600" fill="${ink}">${fc}</text>`}</g>`; }
+      const sh = !pic ? [0, 0] : side0 ? [(5 + 21 * z) / 2 * k, 0] : [0, 7 * z * k];
+      o += `<g${dq(qset(sg.id))} transform="rotate(${rot} ${tx} ${ty})">${pic}${lines.map((t, j) => `<text x="${tx + sh[0]}" y="${ty + sh[1] + (j - (lines.length - 1) / 2) * fs * 1.25 * k}" dy=".35em" text-anchor="middle" font-size="${(j && !two ? fs * .88 : fs) * k}" font-weight="${j && !two ? 400 : 600}" fill="${ink}">${esc(t)}</text>`).join('')}</g>`; break; }
     if (side !== 'both') { const hx = cx + (side === 'f' ? -1 : 1) * rr * .45; o += `<text x="${hx}" y="${cy - rr * .34}" text-anchor="middle" font-size="${14 * k}" font-weight="600" fill="#fff">${esc(US && root === ROOT ? 'Us' : rr * s * .85 > first(P[root]).length * 6.4 ? first(P[root]) : '')}</text>`; }
     else if (rr * s > 34) { const nm = US && root === ROOT ? (rr * s > 60 ? US.label : 'Us') : rr * s > 90 ? fanName(P[root]).join(' ').trim() : first(P[root]); o += `<text x="${cx}" y="${cy - rr * .42}" text-anchor="middle" font-size="${15 * k}" font-weight="600" fill="#fff">${esc(nm)}</text><text x="${cx}" y="${cy - rr * .42 + 17 * k}" text-anchor="middle" font-size="${13 * k}" fill="#fff">${esc(US && root === ROOT ? '' : span(P[root]))}</text>`; }
     return o; };
@@ -471,6 +509,7 @@ function mountFan(el, root) {
   const draw = () => { const W = el.clientWidth, H = el.clientHeight; if (!W) return; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); F = makeFan(W, H, root, +el.dataset.max || Math.min(fanG, Math.max(3, depthOf(root))), side()); svg.innerHTML = F.svg; if (pz) pz.reset(); else lab(); };
   pz = panzoom(el, (s, x, y) => { S = s; const g = svg.querySelector('#fz'); if (g) g.setAttribute('transform', `translate(${x} ${y}) scale(${s})`); if (!raf) raf = requestAnimationFrame(lab); });
   pz.rest(() => { const d = side(), W = el.clientWidth, H = el.clientHeight; if (d === 'both' || !F) return [1, 0, 0]; const k = Math.min(W - 26, H - 26) / F.R, px = d === 'f' ? W - 12 : 12; return [k, px - F.cx * k, Math.min(H - 14, (H + F.R * k) / 2) - F.cy * k]; });
+  document.addEventListener('flags', () => { if (el.isConnected) lab(); });
   const ro = new ResizeObserver(draw); ro.observe(el);
   el.closest('.viz').querySelector('.fseg')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fanSide = el.dataset.side = b.dataset.side; el.closest('.viz').querySelectorAll('.fseg button').forEach(o => o.setAttribute('aria-pressed', o === b)); draw(); });
   document.getElementById('f-gen')?.addEventListener('change', e => { fanG = genVal(e); draw(); });
@@ -485,11 +524,12 @@ function depthOf(root) { let n = 0, row = [root]; const seen = new Set(row); whi
 const genPick = (id, val, most, all = true) => `<label>Generations<select id="${id}">${Array.from({length: Math.max(0, most - (all ? 3 : 2))}, (_, i) => i + 3).map(n => `<option value="${n}"${n === val ? ' selected' : ''}>${n}</option>`).join('')}${all ? `<option value="all"${val >= most ? ' selected' : ''}>All</option>` : ''}</select></label>`;
 const genVal = e => e.target.value === 'all' ? Infinity : +e.target.value;
 const fanWrap = (root, max) => `<div class="mseg fseg" role="group" aria-label="Which side to show">${[['f', "Father's side"], ['m', "Mother's side"], ['both', 'Both']].map(([k, t]) => `<button type="button" data-side="${k}" aria-pressed="${k === fanSide}">${t}</button>`).join('')}</div><div class="fanwrap fan" id="fan" data-root="${esc(root)}" data-side="${fanSide}"${max ? ` data-max="${max}"` : ''}><svg role="img" aria-label="Fan chart of ancestors"></svg>${zbar()}</div>`;
-const fanBlock = (root = ROOT) => `<div class="viz side">${vkey('fan', root, `<div class="ctl">${genPick('f-gen', fanG, depthOf(root))}</div><p class="hint">${root === ROOT ? `${US ? `${esc(US.label)} are` : `${esc(RL)} is`} at the centre, with ${OWN} father's side on the left and ${US ? 'our ' : ''}mother's side on the right.` : `${esc(first(P[root]))} is at the centre.`} Each ring out is one generation older. Tap anyone to read about them, or a family line to pick it out. Double-click or double-tap to zoom in.</p>`)}${fanWrap(root)}</div>`;
-const tabs = (mode, id = ROOT) => `<div class="thead"><h1>Family tree</h1><nav class="tabs" aria-label="Ways to see the tree"><a class="${mode === 'fan' ? 'on' : ''}" href="${id === ROOT ? '#tree' : '#fan-' + hid(id)}">Fan</a><a class="${mode === 'chart' ? 'on' : ''}" href="${id === ROOT ? '#tree-chart' : '#chart-' + hid(id)}"><span class="lg">Detailed&nbsp;</span><span class="ch">chart</span></a><a class="${mode === 'family' ? 'on' : ''}" href="#family-${hid(US && id === ROOT ? US.start : id)}">Family<span class="lg">&nbsp;view</span></a><a class="${mode === 'time' ? 'on' : ''}" href="${id === ROOT ? '#tree-time' : '#time-' + hid(id)}">Timeline</a></nav></div>`;
-const crumb = (id, mode) => id === ROOT ? '' : `<div class="crumb"><span>Now centred on <b>${esc(P[id].name)}</b>, ${esc(US ? relShort(id).replace(/^(Our|One|Half|Married|Child)\b/, w => w.toLowerCase()) : relShort(id))}.</span><a class="chip" href="${mode === 'fan' ? '#tree' : mode === 'time' ? '#tree-time' : '#tree-chart'}">Back to ${US ? 'the start' : esc(first(P[ROOT]))}</a>${kidOf[id] ? `<a class="chip" href="#${mode}-${hid(kidOf[id])}">Down one generation, to ${esc(first(P[kidOf[id]]))}</a>` : ''}</div>`;
+const fanBlock = (root = ROOT) => `<div class="viz side">${vkey('fan', root, `<div class="ctl">${genPick('f-gen', fanG, depthOf(root))}${flagBox()}</div><p class="hint">${root === ROOT ? `${US ? `${esc(US.label)} are` : `${esc(RL)} is`} at the centre, with ${OWN} father's side on the left and ${US ? 'our ' : ''}mother's side on the right.` : `${esc(first(P[root]))} is at the centre.`} Each ring out is one generation older. Tap anyone to read about them, or a family line to pick it out. Double-click or double-tap to zoom in.</p>`)}${fanWrap(root)}</div>`;
+const tabs = (mode, id = ROOT) => `<div class="thead"><h1>Family tree</h1><nav class="tabs" aria-label="Ways to see the tree"><a class="${mode === 'chart' ? 'on' : ''}" href="${id === ROOT ? '#tree' : '#chart-' + hid(id)}">Tree</a><a class="${mode === 'fan' ? 'on' : ''}" href="${id === ROOT ? '#tree-fan' : '#fan-' + hid(id)}">Fan</a><a class="${mode === 'family' ? 'on' : ''}" href="#family-${hid(US && id === ROOT ? US.start : id)}">Family<span class="lg">&nbsp;view</span></a><a class="${mode === 'time' ? 'on' : ''}" href="${id === ROOT ? '#tree-time' : '#time-' + hid(id)}">Timeline</a></nav></div>`;
+const crumb = (id, mode) => id === ROOT ? '' : `<div class="crumb"><span>Now centred on <b>${esc(P[id].name)}</b>, ${esc(US ? relShort(id).replace(/^(Our|One|Half|Married|Child)\b/, w => w.toLowerCase()) : relShort(id))}.</span><a class="chip" href="${mode === 'fan' ? '#tree-fan' : mode === 'time' ? '#tree-time' : '#tree'}">Back to ${US ? 'the start' : esc(first(P[ROOT]))}</a>${kidOf[id] ? `<a class="chip" href="#${mode}-${hid(kidOf[id])}">Down one generation, to ${esc(first(P[kidOf[id]]))}</a>` : ''}</div>`;
 
-let chartG = innerWidth < 700 ? 3 : 4, chartLayout = 'branch', chartOpen = new Set(), chartShut = new Set(), chartFor = null, chartCert = 'all';
+let homeKeep = null;   // the home page shows a short tree of its own; what was chosen on the Tree page comes back afterwards
+let chartG = innerWidth < 700 ? 3 : 4, chartLayout = 'branch', chartOpen = new Set(), chartShut = new Set(), chartFor = null, chartCert = 'all', chartSibs = new Set();
 // Certainty switch (Paul, 20 Dec 2026): a parent shows only if the link to the child is at least as strong as the chosen level.
 // A link's strength is the weaker of the parent's own status and the status of the family that makes them this child's parent.
 const RK = {proven: 0, family: 1, probable: 2, possible: 3, unknown: 4, disproven: 5};
@@ -500,38 +540,38 @@ const DASH = {family: '7 5', probable: '7 5', possible: '2 6', unknown: '2 6'};
 const LAYOUTS = [['branch', 'Branching'], ['bowtie', 'Bowtie'], ['grid', 'Straight']];
 const GRIDMAX = 6;   // Straight keeps a place for every ancestor, so each generation doubles its height
 function chartHTML(root) {
-  if (chartFor !== root) { chartOpen.clear(); chartShut.clear(); chartFor = root; }
+  if (chartFor !== root) { chartOpen.clear(); chartShut.clear(); chartSibs.clear(); chartFor = root; }
   const kids = (famsOf[root] || []).flatMap(f => f.children), cols = depthOf(root) + 1, grid = chartLayout === 'grid' && cols > GRIDMAX;
   const hint = {branch: 'Read left to right, back in time: father above, mother below. Drag to move around.', bowtie: `${US && root === ROOT ? `${esc(US.label)} are` : `${esc(first(P[root]))} is`} in the middle, with the father's side to the left and the mother's side to the right. Drag to move around.`, grid: 'Every ancestor has a fixed place, so empty ones still take up space. The arrow on an edge box starts the chart again from that person.' + (grid ? ` This layout stops at ${GRIDMAX} generations. Branching and Bowtie can show them all.` : '')}[chartLayout] + (chartG === Infinity && !grid ? ' The whole tree is in view: tap a box to see who it is, or zoom in to read the names.' : '');
   const opt = (list, cur) => list.map(([k, t]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${t}</option>`).join('');
   const ctl = `<div class="ctl"><label>Layout<select id="c-lay">${opt(LAYOUTS, chartLayout)}</select></label>
   ${genPick('c-gen', grid ? Math.min(chartG, GRIDMAX) : chartG, grid ? GRIDMAX : cols, !grid)}
-  ${chartLayout === 'grid' ? '' : `<label class="wide">Show<select id="c-cert">${opt(CERTS, chartCert)}</select></label><span class="muted small" id="cfnote" aria-live="polite" style="align-self:center"></span>`}</div>`;
+  ${flagBox()}${chartLayout === 'grid' ? '' : `<label class="wide">Show<select id="c-cert">${opt(CERTS, chartCert)}</select></label><span class="muted small" id="cfnote" aria-live="polite" style="align-self:center"></span>`}</div>`;
   return `${crumb(root, 'chart')}
   ${kids.length && root !== ROOT ? `<div class="tools" style="margin:0 0 12px"><span class="muted small">Children of ${esc(first(P[root]))}:</span><div class="chips">${kids.map(c => `<a class="chip" href="#chart-${hid(c)}">${esc(first(P[c]))}</a>`).join('')}</div></div>` : ''}
   <div class="viz side">${vkey('chart', root, ctl + `<p class="hint">${hint} Double-click or double-tap to zoom in.</p>`)}<div class="chartwrap" id="chart" data-root="${esc(root)}"><div class="chartin" id="chin"></div>${zbar()}</div></div>`;
 }
-const CS = g => innerWidth < 600 ? [{w: 84, h: 96}, {w: 140, h: 124}, {w: 140, h: 110}, {w: 140, h: 104}][g] || {w: 140, h: 56} : g === 0 ? {w: innerWidth < 600 ? 178 : 236, h: 104} : g === 1 ? {w: 226, h: 96} : g === 2 ? {w: 214, h: 90} : g === 3 ? {w: 206, h: 82} : {w: 196, h: 48};
+const CS = g => innerWidth < 600 ? [{w: 84, h: 96}, {w: 140, h: 124}, {w: 140, h: 110}, {w: 140, h: 104}][g] || {w: 140, h: flagsOn ? 74 : 56} : g === 0 ? {w: innerWidth < 600 ? 178 : 236, h: 104} : g === 1 ? {w: 226, h: 96} : g === 2 ? {w: 214, h: 90} : g === 3 ? {w: 206, h: 82} : {w: 196, h: 48};
 const nodeQ = n => n.stub ? (gen[n.child.id] === 1 ? String((slot[n.child.id] ? 2 : 0) + n.k) : qset(n.child.id)) : qset(n.id);
 const STUB_H = 26; let HG = 70, VG = 10;
 function pickParent(id, k) { const ps = parentsOf(id).filter(x => P[x]); if (ps.length === 2) return ps[k]; if (ps.length === 1) return (P[ps[0]].sex === 'F') === (k === 1) ? ps[0] : null; return null; }
 function ancCount(id, seen = new Set()) { let n = 0; for (const p of parentsOf(id)) if (P[p] && !seen.has(p) && certOk(p, id)) { seen.add(p); n += 1 + ancCount(p, seen); } return n; }
 const isOpen = (id, g) => chartOpen.has(id) || (g + 1 < chartG && !chartShut.has(id));
 function placeTree(id, g, y0, xOf, nodes, child, side, key = 'r') {
-  const sz = CS(g), me = {id, g, w: sz.w, h: sz.h, x: xOf(g, sz.w), child, side, y: y0, key};
+  const sz = CS(g), sb = chartSibs.has(id) && sibRows(id).rows.length ? sibOpen(id, sz.w) : null, mh = sz.h + (sb ? sb.h : 0), me = {id, g, w: sz.w, h: mh, base: sz.h, sibs: sb && sb.html, x: xOf(g, sz.w), child, side, y: y0, key};
   nodes.push(me);
   const has = parentsOf(id).some(x => P[x]);
   me.more = has ? ancCount(id) : 0;
-  if (!has || !isOpen(id, g)) return sz.h;
+  if (!has || !isOpen(id, g)) return mh;
   me.open = true;
   const first0 = nodes.length, ends = []; let y = y0;
   for (const k of [0, 1]) { const par = pickParent(id, k), ok = par && certOk(par, id);
     if (ok) { const at = nodes.length, h = placeTree(par, g + 1, y, xOf, nodes, me, side, key + '.' + k); ends.push(nodes[at]); y += h + VG; }
     else { const w = CS(g + 1).w, s = {stub: true, g: g + 1, w, h: STUB_H, x: xOf(g + 1, w), y, child: me, side, k, key: key + '.' + k, hid: par ? linkSt(par, id) : null}; nodes.push(s); ends.push(s); y += STUB_H + VG; } }
   let H = y - VG - y0;
-  if (H < sz.h) { const d = (sz.h - H) / 2; for (let i = first0; i < nodes.length; i++) nodes[i].y += d; H = sz.h; }
+  if (H < mh) { const d = Math.min(mh - H, Math.max(0, (sz.h - H) / 2)); for (let i = first0; i < nodes.length; i++) nodes[i].y += d; H = mh; }
   const cy = (ends[0].y + ends[0].h / 2 + ends[1].y + ends[1].h / 2) / 2;
-  me.y = Math.max(y0, Math.min(y0 + H - sz.h, cy - sz.h / 2));
+  me.y = Math.max(y0, Math.min(y0 + H - mh, cy - sz.h / 2));
   return H;
 }
 function layoutChart(root) {
@@ -539,7 +579,7 @@ function layoutChart(root) {
   HG = innerWidth < 600 ? 18 : chartLayout === 'bowtie' ? 48 : 70;
   const nodes = [], colOff = g => { let o = 0; for (let i = 1; i < g; i++) o += CS(i).w + HG; return o; };
   if (chartLayout === 'bowtie') {
-    const r = CS(0), rootN = {id: root, g: 0, w: r.w, h: r.h, x: -r.w / 2, y: -r.h / 2, open: true, side: 0, more: ancCount(root), key: 'r'};
+    const r = CS(0), rs = chartSibs.has(root) && sibRows(root).rows.length ? sibOpen(root, r.w) : null, rootN = {id: root, g: 0, w: r.w, h: r.h + (rs ? rs.h : 0), base: r.h, sibs: rs && rs.html, x: -r.w / 2, y: -r.h / 2, open: true, side: 0, more: ancCount(root), key: 'r'};
     nodes.push(rootN);
     for (const [k, dir] of [[0, -1], [1, 1]]) { const par = pickParent(root, k), start = nodes.length;
       const xOf = (g, w) => dir > 0 ? r.w / 2 + HG + colOff(g) : -r.w / 2 - HG - colOff(g) - w;
@@ -555,24 +595,44 @@ function layoutChart(root) {
   const cols = {}; for (const n of nodes) { const key = n.g * (n.side || 1); if (!(key in cols)) cols[key] = {g: n.g, x: n.x, w: n.w}; }
   return {nodes, W, H, cols: Object.values(cols), TOP};
 }
+const ccMain = (rows, base, open) => `<div class="ccm"${open ? ` style="height:${base - (innerWidth < 600 ? 12 : 14)}px"` : ''}>${rows.join('')}</div>`;   // an open box keeps its name where it was
 function nodeHTML(n, root) {
   const st = `left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
   if (n.stub) return `<div class="cc empty${n.hid ? ' hid' : ''}" data-key="${n.key}"${dq(nodeQ(n))} style="${st}"><span>${n.k ? 'Mother' : 'Father'}${n.hid ? `: ${SWORD[n.hid].toLowerCase()} link, hidden` : ' not found yet'}</span></div>`;
   const p = P[n.id], rc = p.records.filter(r => R[r]).length, g = n.g, rows = [n.id === ROOT ? '' : sicon(p.status || 'proven',14,true), `<b class="${g <= 3 ? 'two' : ''}" title="${esc(p.name)}">${esc(topName(n.id))}</b>`];
-  rows.push(`<span>${esc([US && p.id === ROOT ? '' : span(p) || (D.family && p.living ? (p.maybe ? '' : 'Living') : 'Dates not found'), g <= 1 && innerWidth > 600 && !(US && p.id === ROOT) ? p.birthplace : ''].filter(Boolean).join(' · '))}</span>`);
+  const fl = flagHTML(p), low4 = g >= 4 && innerWidth < 600;
+  rows.push(`<span>${low4 ? '' : fl}${esc([US && p.id === ROOT ? '' : span(p) || (D.family && p.living ? (p.maybe ? '' : 'Living') : 'Dates not found'), g <= 1 && innerWidth > 600 && !(US && p.id === ROOT) ? p.birthplace : ''].filter(Boolean).join(' · '))}</span>`);
+  if (low4 && fl) rows.push(fl);
   if (g === 1) rows.push(`<span>${esc(relShort(n.id))}</span>`);
   if (g === 0 && root !== ROOT) rows.push(`<span>${esc(relShort(n.id))}</span>`);
-  if (g <= 3) rows.push(`<span class="rc">${rc ? RCI + rc + (rc === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}${!n.more && g <= 2 ? ' · parents not found yet' : ''}</span>`);
+  if (g <= 3) rows.push(`<span class="rc">${rc ? RCI + rc + (innerWidth < 600 ? '' : rc === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}${!n.more && g <= 2 ? ' · parents not found yet' : ''}</span>`);
+  const pill = sibPill(n.id, n.base, n.base < 60, n.key), mid = n.y + n.base / 2;
   const left = n.side < 0, edge = left ? n.x : n.x + n.w;
   let tog = '';
   if (n.more && g > 0 || (g === 0 && n.open && false)) tog = n.open
-    ? `<button type="button" class="tog"${dq(qset(n.id))} data-tog="${esc(n.id)}" data-tk="${n.key}" style="left:${left ? n.x - 13 : n.x + n.w - 13}px;top:${n.y + n.h / 2 - 13}px" aria-label="Fold ${esc(first(p))}'s ancestors">−</button>`
-    : `<button type="button" class="tog more2"${dq(qset(n.id))} data-tog="${esc(n.id)}" data-tk="${n.key}" style="${left ? `right:calc(100% - ${edge}px + 8px)` : innerWidth < 600 ? `left:${edge - 58}px` : `left:${edge + 8}px`};top:${innerWidth < 600 ? n.y + n.h - 4 : n.y + n.h / 2 - 15}px" aria-label="Show ${n.more} more ancestors of ${esc(first(p))}">+${n.more}</button>`;
-  return `<div class="cc g${Math.min(g, 4)}${maybe(p) ? ' maybe' : ''}${n.id === root ? ' rootc' : ''}${gen[n.id] === 1 && !maybe(p) ? ' duo' : ''}" role="button" tabindex="0" data-id="${esc(n.id)}" data-key="${n.key}"${dq(qset(n.id))} style="${st};--c:${lineColor(quarter[n.id])}${gen[n.id] === 1 ? `;--c2:${lineColor(quarter[n.id] + 1)}` : ''}">${rows.join('')}</div>${tog}`;
+    ? `<button type="button" class="tog"${dq(qset(n.id))} data-tog="${esc(n.id)}" data-tk="${n.key}" style="left:${left ? n.x - 13 : n.x + n.w - 13}px;top:${mid - 13}px" aria-label="Fold ${esc(first(p))}'s ancestors">−</button>`
+    : `<button type="button" class="tog more2"${dq(qset(n.id))} data-tog="${esc(n.id)}" data-tk="${n.key}" style="${left ? `right:calc(100% - ${edge}px + 8px)` : innerWidth < 600 ? `left:${edge - 58}px` : `left:${edge + 8}px`};top:${innerWidth < 600 ? n.y + n.h - 4 : mid - 15}px" aria-label="Show ${n.more} more ancestors of ${esc(first(p))}">+${n.more}</button>`;
+  return `<div class="cc g${Math.min(g, 4)}${pill ? ' hs' : ''}${n.sibs ? ' so' : ''}${maybe(p) ? ' maybe' : ''}${n.id === root ? ' rootc' : ''}${gen[n.id] === 1 && !maybe(p) ? ' duo' : ''}" role="button" tabindex="0" data-id="${esc(n.id)}" data-key="${n.key}"${dq(qset(n.id))} style="${st};--c:${lineColor(quarter[n.id])}${gen[n.id] === 1 ? `;--c2:${lineColor(quarter[n.id] + 1)}` : ''}">${ccMain(rows, n.base, n.sibs)}${pill}${n.sibs || ''}</div>${tog}`;
 }
+// Birthplace flags, drawn here because Windows shows no flag emoji. A tree from one country shows the state instead.
+const FLAGN = {ca: 'Canada', us: 'the United States', sc: 'Scotland', ie: 'Ireland', en: 'England', de: 'Germany', ch: 'Switzerland'}, STATEN = {MA: 'Massachusetts', NH: 'New Hampshire', NY: 'New York', PA: 'Pennsylvania', NC: 'North Carolina', SC: 'South Carolina', VA: 'Virginia', MD: 'Maryland', GA: 'Georgia', OH: 'Ohio'};
+const FLAGP = {ca: '<path fill="#fff" d="M0 0h21v14H0z"/><path fill="#d52b1e" d="M0 0h5.200v14H0zM15.800 0H21v14h-5.200zM10.500 2.200l1 1.900 1.100-.6-.5 2.700 1.300-1.300.3.800 1.500-.2-.6 1.500.6.4-2.600 2.100.2.900-2.100-.3v1.900h-.4v-1.900l-2.100.3.2-.9-2.600-2.100.6-.4-.6-1.500 1.500.2.3-.8 1.300 1.300-.5-2.700 1.100.6z"/>',
+  us: '<path fill="#fff" d="M0 0h21v14H0z"/><path stroke="#b22234" stroke-width="1.100" d="M0 .5h21M0 2.700h21M0 4.900h21M0 7h21M0 9.200h21M0 11.300h21M0 13.500h21"/><path fill="#3c3b6e" d="M0 0h9.500v7.500H0z"/><path stroke="#fff" stroke-width="1" stroke-dasharray="1 1.300" d="M1.200 1.900h7.500M1.200 3.800h7.500M1.200 5.700h7.500"/>',
+  sc: '<path fill="#005eb8" d="M0 0h21v14H0z"/><path stroke="#fff" stroke-width="2.700" d="M0 0l21 14M21 0L0 14"/>', ie: '<path fill="#fff" d="M0 0h21v14H0z"/><path fill="#169b62" d="M0 0h7v14H0z"/><path fill="#ff883e" d="M14 0h7v14h-7z"/>',
+  en: '<path fill="#fff" d="M0 0h21v14H0z"/><path fill="#ce1124" d="M9 0h3v14H9zM0 5.500h21v3H0z"/>', de: '<path d="M0 0h21v4.700H0z"/><path fill="#d00" d="M0 4.700h21v4.600H0z"/><path fill="#ffce00" d="M0 9.300h21V14H0z"/>', ch: '<path fill="#da291c" d="M0 0h21v14H0z"/><path fill="#fff" d="M9 2.500h3v3h3v3h-3v3H9v-3H6v-3h3z"/>'};
+const landOf = f => !f ? '' : STATEN[f] ? 'us' : f; let MANY = false, flagsOn = false;
+const flagCode = p => US && p.id === ROOT ? '' : MANY ? landOf(p.flag) : STATEN[p.flag] ? p.flag : '';
+const flagWord = (p, c) => `${/^(probably|possibly)/.test(p.birthplace || '') ? 'Probably born' : 'Born'} in ${FLAGN[c] || STATEN[c]}`;
+const flagPic = c => FLAGP[c] ? `<svg class="fp" width="21" height="14" viewBox="0 0 21 14" aria-hidden="true">${FLAGP[c]}<path d="M.25.25h20.500v13.500H.25z" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".5"/></svg>` : `<i class="fs">${c}</i>`;
+const flagHTML = p => { const c = flagCode(p); return c ? `<span class="flg" role="img" aria-label="${flagWord(p, c)}" title="${flagWord(p, c)}">${flagPic(c)}</span>` : ''; };
+const showFlags = () => document.body.classList.toggle('flags', flagsOn), flagKey = () => 'flags-' + (MANY ? 'countries' : 'states');
+function startFlags() { MANY = new Set(D.people.map(p => landOf(p.flag)).filter(Boolean)).size > 1; flagsOn = MANY;   // on where the family comes from several countries, off where it is one
+  try { const v = localStorage.getItem(flagKey()); if (v) flagsOn = v === 'on'; } catch (_) {} showFlags(); }
+const flagBox = () => D.people.some(flagCode) ? `<label class="flt"><input type="checkbox" data-flags${flagsOn ? ' checked' : ''}>${MANY ? 'Birthplace flags' : 'State they were born in'}</label>` : '';
+document.addEventListener('change', e => { if (!e.target.matches('[data-flags]')) return; flagsOn = e.target.checked; try { localStorage.setItem(flagKey(), flagsOn ? 'on' : 'off'); } catch (_) {} showFlags(); document.dispatchEvent(new Event('flags')); });
 // One curved link from a box to its child's box; dashed when the link is weaker than proven.
 function linkHTML(n, b, c) {
-  const out = b.x > c.x, x1 = out ? c.x + c.w : c.x, x2 = out ? b.x : b.x + b.w, y1 = c.y + c.h / 2, y2 = b.y + b.h / 2, mx = (x1 + x2) / 2;
+  const out = b.x > c.x, x1 = out ? c.x + c.w : c.x, x2 = out ? b.x : b.x + b.w, y1 = c.y + Math.min(c.h, c.base || c.h) / 2, y2 = b.y + Math.min(b.h, b.base || b.h) / 2, mx = (x1 + x2) / 2;
   const ls = n.stub ? null : linkSt(n.id, n.child.id), dash = n.stub ? '4 4' : DASH[ls];
   return `<path${dq(nodeQ(n))} d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" stroke="${n.stub ? 'var(--soft)' : lineColor(quarter[n.id])}" stroke-width="${Math.max(1.4, 4 - n.g * .5)}" stroke-opacity="${n.stub ? .45 : .6}"${b.o !== undefined ? ` opacity="${b.o.toFixed(3)}"` : ''}${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
 }
@@ -610,7 +670,7 @@ function mountChart(el, root) {
     const dx = after.x - before.x, dy = after.y - before.y;
     ox -= s0 * dx; oy -= s0 * dy;
     const from = {ox, oy, s0};
-    if (follow) { const sub = L.nodes.filter(n => n.key === srcKey || n.key.startsWith(srcKey + '.'));
+    if (follow) { const sub = L.nodes.filter(n => n.key === srcKey || follow !== 'self' && n.key.startsWith(srcKey + '.'));
       const bx0 = Math.min(...sub.map(n => n.x)), bx1 = Math.max(...sub.map(n => n.x + n.w)) + 50, by0 = Math.min(...sub.map(n => n.y)), by1 = Math.max(...sub.map(n => n.y + n.h));
       const W = el.clientWidth, H = el.clientHeight, m = 16, mt = 16, mb = 64;
       let ns = Math.min(s0, (W - 2 * m) / ((bx1 - bx0) * S), (H - mb - mt) / ((by1 - by0) * S)); ns = Math.max(Math.min(s0, .45), ns);
@@ -620,7 +680,7 @@ function mountChart(el, root) {
       if (sx(bx1) > W - m) nox -= (sx(bx1) - (W - m)) / S; if (sx(bx0) < m) nox += (m - sx(bx0)) / S;
       if (sy(by1) > H - mb) noy -= (sy(by1) - (H - mb)) / S; if (sy(by0) < mt) noy += (mt - sy(by0)) / S;
       Object.assign(from, {tox: nox, toy: noy, ts: ns}); }
-    else if (srcKey === 'r') { fit(); Object.assign(from, {tox: ox, toy: oy, ts: s0}); ox = from.ox; oy = from.oy; s0 = from.s0; }
+    else if (srcKey === 'r' && follow !== 0) { fit(); Object.assign(from, {tox: ox, toy: oy, ts: s0}); ox = from.ox; oy = from.oy; s0 = from.s0; }
     apply();
     const T = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 750;
     const anyIn = (key, map) => { let k = key; while (k.includes('.') && !map.has(k)) k = up(k); return map.get(k); };
@@ -633,11 +693,11 @@ function mountChart(el, root) {
     for (const it of items) if (it.tg) it.tgx = parseFloat(it.tg.style.left) - it.n.x;
     const frame = e => {
       const k = 1 - (1 - e) ** 3, box = new Map();
-      for (const it of items) { const b = {x: it.sx + (it.n.x - it.sx) * k, y: it.sy + (it.n.y - it.sy) * k, w: it.sw + (it.n.w - it.sw) * k, h: it.sh + (it.n.h - it.sh) * k, o: it.fresh ? k : undefined};
+      for (const it of items) { const b = {x: it.sx + (it.n.x - it.sx) * k, y: it.sy + (it.n.y - it.sy) * k, w: it.sw + (it.n.w - it.sw) * k, h: it.sh + (it.n.h - it.sh) * k, base: it.n.base, o: it.fresh ? k : undefined};
         box.set(it.n.key, b);
         if (it.el) { it.el.style.left = b.x + 'px'; it.el.style.top = b.y + 'px'; it.el.style.width = b.w + 'px'; it.el.style.height = b.h + 'px'; if (it.fresh) it.el.style.opacity = k; }
         if (it.tg) { it.tg.style.opacity = e < 1 ? 0 : 1; } }
-      for (const it of gone) { const b = {x: it.sx + (it.tx - it.sx) * k, y: it.sy + (it.ty - it.sy) * k, w: it.n.w + (it.tw - it.n.w) * k, h: it.n.h + (it.th - it.n.h) * k, o: 1 - k};
+      for (const it of gone) { const b = {x: it.sx + (it.tx - it.sx) * k, y: it.sy + (it.ty - it.sy) * k, w: it.n.w + (it.tw - it.n.w) * k, h: it.n.h + (it.th - it.n.h) * k, base: it.n.base, o: 1 - k};
         box.set(it.n.key, b); if (it.el) { it.el.style.left = b.x + 'px'; it.el.style.top = b.y + 'px'; it.el.style.width = b.w + 'px'; it.el.style.height = b.h + 'px'; it.el.style.opacity = 1 - k; } }
       const links = [...items.map(it => it.n), ...gone.map(it => it.n)].filter(n => n.child && box.has(n.key) && box.has(up(n.key))).map(n => [n, box.get(n.key), box.get(up(n.key))]);
       inner.querySelector('svg').outerHTML = svgOf(links);
@@ -649,13 +709,18 @@ function mountChart(el, root) {
     frame(0); anim = requestAnimationFrame(step);
   };
   inner.addEventListener('click', e => {
+    const sb = e.target.closest('[data-sibs]'), sr = e.target.closest('[data-sib]');
+    if (sr) return openDrawer(sr.dataset.sib, 'chart');
+    if (sb) { const id = sb.dataset.sibs, key = sb.dataset.sk, on = !chartSibs.has(id); if (on) chartSibs.add(id); else chartSibs.delete(id);
+      relayout(key, on ? 'self' : 0); inner.querySelector(`[data-sk="${CSS.escape(key)}"]`)?.focus({preventScroll: true}); return; }
     const t = e.target.closest('[data-tog]');
     if (t) { const id = t.dataset.tog, key = t.dataset.tk, was = L.nodes.find(n => n.key === key).open;
       if (was) { chartOpen.delete(id); chartShut.add(id); } else { chartShut.delete(id); chartOpen.add(id); }
       relayout(key, !was);
       inner.querySelector(`[data-tk="${CSS.escape(key)}"]`)?.focus(); return; }
     const c = e.target.closest('.cc[data-id]'); if (c) { inner.querySelectorAll('.cc.sel').forEach(o => o.classList.remove('sel')); c.classList.add('sel'); openDrawer(c.dataset.id, 'chart'); } });
-  inner.addEventListener('keydown', e => { const c = e.target.closest('.cc[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(c.dataset.id, 'chart'); } });
+  inner.addEventListener('keydown', e => { if (e.target.closest('button')) return; const c = e.target.closest('.cc[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(c.dataset.id, 'chart'); } });
+  document.addEventListener('flags', () => { if (inner.isConnected && innerWidth < 600) relayout('r', 0); });
   document.getElementById('c-cert')?.addEventListener('change', e => { chartCert = e.target.value; relayout('r', false); });
   wireChartChips();
 }
@@ -665,6 +730,7 @@ function wireChartChips() {
   document.getElementById('c-lay')?.addEventListener('change', e => { chartLayout = e.target.value; again(); document.getElementById('c-lay').focus({preventScroll: true}); });
 }
 function mountGrid(el, root) {
+  if (chartSibs.size > 1) chartSibs.clear();
   const G = Math.min(chartG, GRIDMAX, depthOf(root) + 1), CW = 232, GAP = 44, SH = 62, N = 2 ** (G - 1), cw = G * CW + (G - 1) * GAP + 40, ch = N * SH;
   const pos = {}, cards = [], lines = [];
   const place = (id, g, i) => { const avail = N / 2 ** g * SH, h = Math.min(avail - 10, g === 0 ? 150 : 124), x = g * (CW + GAP), y = (i + .5) * avail - h / 2; return {x, y, h}; };
@@ -676,23 +742,29 @@ function mountGrid(el, root) {
   walk(root, 0, 0);
   const inner = el.querySelector('#chin');
   inner.style.width = cw + 'px'; inner.style.height = ch + 'px';
-  inner.innerHTML = `<svg width="${cw}" height="${ch}"><path d="${lines.join('')}" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-width="1.5"/></svg>` + cards.map(c => {
+  const draw = () => inner.innerHTML = `<svg width="${cw}" height="${ch}"><path d="${lines.join('')}" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-width="1.5"/></svg>` + cards.map(c => {
     const st = `left:${c.x}px;top:${c.y}px;width:${CW}px;height:${c.h}px`;
     if (c.empty) return `<div class="cc empty" style="${st}"><span>Not found yet</span></div>`;
-    const p = P[c.id], n = p.records.filter(r => R[r]).length, rows = [c.id === ROOT ? '' : sicon(p.status || 'proven',14,true), `<b>${esc(topName(c.id))}</b>`, `<span>${esc(US && c.id === ROOT ? '' : span(p) || (D.family && p.living ? (p.maybe ? '' : 'Living') : 'Dates not found'))}</span>`];
+    const p = P[c.id], n = p.records.filter(r => R[r]).length, rows = [c.id === ROOT ? '' : sicon(p.status || 'proven',14,true), `<b>${esc(topName(c.id))}</b>`, `<span>${flagHTML(p)}${esc(US && c.id === ROOT ? '' : span(p) || (D.family && p.living ? (p.maybe ? '' : 'Living') : 'Dates not found'))}</span>`];
     if (c.h > 70 && p.birthplace) rows.push(`<span>${esc(p.birthplace)}</span>`);
     if (c.h > 92) rows.push(`<span>${esc(c.g ? relShort(c.id) : relation(c.id).replace(/<[^>]+>/g, ''))}</span>`);
-    if (c.h > 50) rows.push(`<span class="rc">${n ? RCI + n + (n === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}</span>`);
+    if (c.h > 60) rows.push(`<span class="rc">${n ? RCI + n + (n === 1 ? ' record' : ' records') : D.family && p.living ? '' : 'No scans yet'}</span>`);
     const more = c.g === G - 1 && parentsOf(c.id).length ? `<button type="button" class="more" data-more="${esc(c.id)}" style="left:${c.x + CW - 17}px;top:${c.y + c.h / 2 - 17}px" aria-label="Show ${esc(first(p))}'s parents">→</button>` : '';
-    return `<div class="cc g${c.g}${maybe(p) ? ' maybe' : ''}" role="button" tabindex="0" data-id="${esc(c.id)}"${dq(qset(c.id))} style="${st};--c:${lineColor(quarter[c.id])}">${rows.join('')}</div>${more}`; }).join('');
+    const pill = sibPill(c.id, c.h, c.h < 60, c.g + ':' + c.i), sb = pill && chartSibs.has(c.id) ? sibOpen(c.id, CW) : null;
+    return `<div class="cc g${c.g}${pill ? ' hs' : ''}${sb ? ' so' : ''}${maybe(p) ? ' maybe' : ''}" role="button" tabindex="0" data-id="${esc(c.id)}"${dq(qset(c.id))} style="${st};${sb ? `height:${c.h + sb.h}px;z-index:2;` : ''}--c:${lineColor(quarter[c.id])}">${ccMain(rows, c.h, sb)}${pill}${sb ? sb.html : ''}</div>${more}`; }).join('');
+  draw();
   let s0 = 1, ox = 0, oy = 0;
   const fit = () => { const W = el.clientWidth, H = el.clientHeight; s0 = Math.max(.62, Math.min(1, W / cw, H / ch)); ox = Math.max(16, (W - cw * s0) / 2); oy = (H - ch * s0) / 2; };
   const pz = panzoom(el, (s, x, y) => { inner.style.transform = `translate(${x}px,${y}px) scale(${s}) translate(${ox}px,${oy}px) scale(${s0})`; });
   const ro = new ResizeObserver(() => { fit(); pz.reset(); }); ro.observe(el);
   const toggle = expander(el);
   el.querySelector('.zbar').addEventListener('click', e => { const z = e.target.closest('button')?.dataset.z; if (z === undefined) return; if (z === 'full') return toggle(); if (+z === 0) pz.reset(); else pz.zoomAt(+z, el.clientWidth / 2, el.clientHeight / 2); });
-  inner.addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (m) { location.hash = 'chart-' + hid(m.dataset.more); return; } const c = e.target.closest('.cc[data-id]'); if (c) { inner.querySelectorAll('.cc.sel').forEach(o => o.classList.remove('sel')); c.classList.add('sel'); openDrawer(c.dataset.id, 'chart'); } });
-  inner.addEventListener('keydown', e => { const c = e.target.closest('.cc[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(c.dataset.id, 'chart'); } });
+  inner.addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (m) { location.hash = 'chart-' + hid(m.dataset.more); return; }
+    const sb = e.target.closest('[data-sibs]'), sr = e.target.closest('[data-sib]'); if (sr) return openDrawer(sr.dataset.sib, 'chart');
+    if (sb) { const id = sb.dataset.sibs, k = sb.dataset.sk; const was = chartSibs.has(id); chartSibs.clear(); if (!was) chartSibs.add(id); draw();   // boxes are fixed here, so a list opens over the ones below, one at a time
+      inner.querySelector(`[data-sk="${k}"]`)?.focus({preventScroll: true}); return; }
+    const c = e.target.closest('.cc[data-id]'); if (c) { inner.querySelectorAll('.cc.sel').forEach(o => o.classList.remove('sel')); c.classList.add('sel'); openDrawer(c.dataset.id, 'chart'); } });
+  inner.addEventListener('keydown', e => { if (e.target.closest('button')) return; const c = e.target.closest('.cc[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDrawer(c.dataset.id, 'chart'); } });
   wireChartChips();
 }
 
@@ -814,9 +886,9 @@ function drawerHTML(id, ctx) {
   <div class="vitals" style="margin-top:8px">${[yr(p.born) && ['Born', yr(p.born), p.birthplace], yr(p.died) && ['Died', yr(p.died), p.deathplace]].filter(Boolean).map(([k, y, pl]) => `<div class="vital"><b>${esc(y)}</b><span>${k}${pl ? ', ' + esc(pl) : ''}</span></div>`).join('')}</div>
   ${briefHTML(p, true)}
   ${lifeline(id, ev).replace(/href="#ev-/g, `href="#p-${hid(id)}" data-x="`)}
-  <p class="small" style="margin:14px 0 6px"><b>Family:</b> ${par.length ? 'child of ' + par.map(x => `<a href="#p-${hid(x)}">${esc(P[x].name)}</a>`).join(' and ') : 'parents not found yet'}${nk ? `; ${nk} ${nk === 1 ? 'child' : 'children'} found${fams.every(famDone) ? '' : ' (there may be more)'}` : ''}${childOf[id] ? `; ${siblings(id).full.length + siblings(id).half.length} brothers and sisters found${famDone(childOf[id]) ? '' : ' (there may be more)'}` : ''}.</p>
+  <p class="small" style="margin:14px 0 6px"><b>Family:</b> ${par.length ? 'child of ' + par.map(x => `<a href="#p-${hid(x)}">${esc(P[x].name)}</a>`).join(' and ') : 'parents not found yet'}${nk ? `; ${nk} ${nk === 1 ? 'child' : 'children'} found${fams.every(famDone) ? '' : ' (there may be more)'}` : ''}${childOf[id] && !sibRows(id).rows.length && !(US && id === ROOT) ? (famDone(childOf[id]) ? '; no brothers or sisters' : '; no brothers or sisters found yet') : ''}.</p>${sibDrawer(id)}
   ${recs.length ? `<h3 style="margin-top:16px">${recs.length} ${recs.length === 1 ? 'record' : 'records'}</h3><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${recs.slice(0, 4).map(recCard).join('')}</div>${recs.length > 4 ? `<p class="small"><a href="#p-${hid(id)}">See all ${recs.length}</a></p>` : ''}` : '<p class="muted small">No scanned record is linked yet.</p>'}
-  <div class="chips" style="margin-top:16px"><a class="chip" href="#p-${hid(id)}">Full page and records</a>${ctx !== 'fan' || id !== ROOT ? `<a class="chip" href="#fan-${hid(id)}">Fan of ${esc(first(p))}'s ancestors</a>` : ''}<a class="chip" href="#chart-${hid(id)}">Detailed chart</a><a class="chip" href="#family-${hid(id)}">${esc(first(p))}'s family</a></div></div>`;
+  <div class="chips" style="margin-top:16px"><a class="chip" href="#p-${hid(id)}">Full page and records</a>${ctx !== 'fan' || id !== ROOT ? `<a class="chip" href="#chart-${hid(id)}">Tree of ${esc(first(p))}'s ancestors</a><a class="chip" href="#fan-${hid(id)}">As a fan</a>` : ''}<a class="chip" href="#family-${hid(id)}">${esc(first(p))}'s family</a></div></div>`;
 }
 let back = null;
 function openDrawer(id, ctx) {
@@ -831,12 +903,13 @@ function closeDrawer() { const d = document.getElementById('drawer'); if (!d || 
 const KINDWORD = {'Census':'census pages','Civil registrations':'birth, marriage and death registrations','Church registers':'church books','Land and court':'deeds and court papers','Newspapers':'newspapers','Graves':'graves','Books and papers':'family papers','Draft, Social Security and bank':'draft cards, Social Security and bank records'};
 function recKinds() { const n = {}; for (const r of D.records) n[r.cat] = (n[r.cat] || 0) + 1; const w = Object.keys(n).filter(c => KINDWORD[c]).sort((a, b) => n[b] - n[a]).map(c => KINDWORD[c]); return w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w.at(-1) : (w[0] || 'records'); }
 function familyHome(gmax, oldest) {
+  homeKeep = {chartG, chartLayout, chartCert}; chartG = innerWidth >= 1500 ? 4 : 3; chartLayout = 'branch'; chartCert = 'all'; chartFor = null; chartOpen.clear(); chartShut.clear(); chartSibs.clear();
   const n = D.people.length, you = esc(first(P[ROOT])), start = US ? US.start : ROOT;
   return `<div class="hero"><div><h1>${US ? `The ${esc(surname(P[US.start]))} family` : `The family of ${esc(P[ROOT].name)}`}</h1>
   <p class="lede">${US ? `This is the family of ${esc(US.who)}, as far back as the records go. When a page says "our", it means the ${esc(US.label.split(' ')[1])} of them.` : `This is ${you}'s family, as far back as the records go.`}</p>
   <p class="lede">There are ${n} people here, with a short account of each one and pictures of the ${D.records.length} records that tell us about them.${oldest ? ` The earliest ancestor we can be sure of is <a href="#p-${hid(oldest.id)}">${esc(oldest.name)}</a>, born ${/about|probably/.test(oldest.born) ? 'about' : 'in'} ${yr(oldest.born)}${oldest.birthplace ? ' in ' + esc(oldest.birthplace).replace(/^United/, 'the United') : ''}.` : ''}</p>
   <div class="pick"><label for="hq">Find someone</label><input type="search" id="hq" placeholder="Type a name or a place" autocomplete="off"><ul id="hres" aria-live="polite"></ul></div></div>
-  <div><div class="viz homefan">${vkey('fan', ROOT, `<p class="hint" style="margin:0">${US ? 'We are' : `${you} is`} at the centre, and each ring out is one generation older. Tap anyone to read about them. <a href="#tree">See the whole tree</a></p>`)}${fanWrap(ROOT, innerWidth > 700 ? 6 : 5)}</div></div></div>
+  <div><div class="viz homefan">${vkey('chart', ROOT, `<p class="hint" style="margin:0">${US ? 'We are' : `${you} is`} on the left, with parents, grandparents and so on to the right. Tap anyone to read about them. <a href="#tree">See the whole tree</a></p>`)}<div class="chartwrap" id="chart" data-root="${esc(ROOT)}"><div class="chartin" id="chin"></div>${zbar()}</div></div></div></div>
   <h2>Pick a branch</h2>
   <p class="muted" style="margin-top:-6px">${US ? 'We have four grandparents, and every ancestor here comes through one of them.' : `Everyone here comes to ${you} through one of ${OWN} four grandparents.`} Start with the one you know.</p>
   <div class="lines">${LINES.map(L => `<a class="lc" style="--c:${lineColor(L.q)};text-decoration:none;color:inherit" href="#p-${hid(L.gp)}"><h3>${esc(P[L.gp].name)}</h3><div class="who">${WHOSE} ${esc(L.rel)}${span(P[L.gp]) ? ', ' + esc(span(P[L.gp])) : ''}</div><p class="small" style="margin:.5em 0 0">${L.count - 1 ? `${L.count - 1} of ${P[L.gp].sex === 'F' ? 'her' : 'his'} ancestors found` : 'No ancestors found yet'}${L.oldest && L.oldest.id !== L.gp ? `, back to ${esc(L.oldest.name)}, born ${/about|probably/.test(L.oldest.born) ? 'about ' : ''}${yr(L.oldest.born)}${L.oldest.birthplace ? ' in ' + esc(L.oldest.birthplace) : ''}` : ''}.</p></a>`).join('')}</div>
@@ -921,7 +994,7 @@ function person(id) {
     <p class="rel" style="margin:8px 0 4px">${relation(id)}</p>${D.family ? (id === ROOT || US && ROLE[id] === 'sib0' || !sure ? '' : `<p class="psure">${sicon(st(p), 20)}<span><b style="color:var(--s-${st(p)})">${SWORD[st(p)]}.</b> ${esc(sure)}</span></p>`) + (p.maybe ? `<p class="muted small" style="margin:4px 0 0">We don't know if ${esc(first(p))} is still living.</p>` : '') : `<p class="muted small" style="margin:0">${esc(stWord)}</p>`}
     <div class="vitals">${vit.map(([v, t]) => `<div class="vital"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
     ${lifeline(id, ev)}
-    <div class="plinks"><a class="chip" href="#family-${hid(id)}">${esc(first(p))}'s family</a><a class="chip" href="#fan-${hid(id)}">Fan of ${esc(first(p))}'s ancestors</a><a class="chip" href="#chart-${hid(id)}">Detailed chart</a>${(D.events || []).some(e => e.place && !e.sensitive && e.people.includes(id)) ? `<a class="chip" href="#map-${hid(id)}">On the map</a>` : ''}</div>
+    <div class="plinks"><a class="chip" href="#family-${hid(id)}">${esc(first(p))}'s family</a><a class="chip" href="#chart-${hid(id)}">Tree of ${esc(first(p))}'s ancestors</a><a class="chip" href="#fan-${hid(id)}">As a fan</a>${(D.events || []).some(e => e.place && !e.sensitive && e.people.includes(id)) ? `<a class="chip" href="#map-${hid(id)}">On the map</a>` : ''}</div>
   </div></div>
   <div class="pgrid${D.family && !ev.length && !undated.length ? ' noev' : ''}"><div class="pa"><h2>${D.family ? `About ${esc(first(p))}` : 'In brief'}</h2>${briefHTML(p) || '<p class="muted">No summary yet.</p>'}
   ${p.note ? `<div class="note" style="margin-top:22px">${md(p.note)}</div>` : ''}
@@ -995,7 +1068,9 @@ function route() {
   const h = location.hash.slice(1) || 'home';
   let html, nav = h;
   closeDrawer(); document.body.style.overflow = '';
-  if (h === 'tree') html = tree('fan');
+  if (homeKeep) { ({chartG, chartLayout, chartCert} = homeKeep); homeKeep = null; chartFor = null; }
+  if (h === 'tree') html = tree('chart');
+  else if (h === 'tree-fan') { html = tree('fan'); nav = 'tree'; }
   else if (h.startsWith('fan-')) { html = tree('fan', unhid(h.slice(4))); nav = 'tree'; }
   else if (h === 'tree-chart') { html = tree('chart'); nav = 'tree'; }
   else if (h.startsWith('chart-')) { html = tree('chart', unhid(h.slice(6))); nav = 'tree'; }
@@ -1045,6 +1120,7 @@ function setup(d) {
   if (d.tree.together && childOf[ROOT]) { const f = childOf[ROOT], n = f.children.length, dad = f.partners.find(x => P[x].sex === 'M') || f.partners[0], word = ['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][n] || n;
     US = {label: `The ${word} of us`, who: `${f.partners.map(x => first(P[x])).join(' and ')} ${surname(P[dad])}'s ${word} children`, start: dad};
     WHOSE = 'Our'; whose = OWN = 'our'; }
+  startFlags();
   gen[ROOT] = 0; slot[ROOT] = 0; const q = [ROOT];
   while (q.length) { const x = q.shift(); const ps = parentsOf(x); ps.forEach((par, k) => { if (par in gen || !P[par]) return; gen[par] = gen[x] + 1; kidOf[par] = x; slot[par] = slot[x] * 2 + (ps.length === 2 ? k : (P[par].sex === 'F' ? 1 : 0)); q.push(par); }); }
   MAXG = Math.max(1, ...Object.values(gen));
