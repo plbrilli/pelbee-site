@@ -172,7 +172,7 @@
     const zoom = d3.zoom().scaleExtent([.35, 600]).translateExtent([[-2500, -1500], [W + 2500, H + 1500]])
       .filter(e => { if (e.type === 'wheel' && !(e.ctrlKey || e.metaKey)) { hint.classed('on', true); clearTimeout(ht); ht = setTimeout(() => hint.classed('on', false), 1200); return false; } return !e.button; })
       .on('zoom', e => { t = e.transform; g.attr('transform', t); draw(); base(); });
-    svg.call(zoom).on('dblclick.zoom', null);
+    svg.call(zoom);   // double-click or double-tap zooms in there
     const zu = d3.select(box).append('div').attr('class', 'mapzoom');
     zu.append('button').attr('type', 'button').attr('aria-label', 'Zoom in').text('+').on('click', () => svg.transition().duration(400).call(zoom.scaleBy, 2.5));
     zu.append('button').attr('type', 'button').attr('aria-label', 'Zoom out').text('−').on('click', () => svg.transition().duration(400).call(zoom.scaleBy, .4));

@@ -88,7 +88,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 34px 6px 12px;bor
 .sw{width:16px;height:12px;border-radius:3px;display:inline-block;background:var(--l0);flex:none}
 .sw.maybe{background:repeating-linear-gradient(135deg,var(--ochrebg) 0 3px,var(--ochre) 3px 5px);outline:1px dashed var(--ochre)}
 .sw.gap{background:var(--gap);outline:1px solid var(--line)}
-.fanwrap{position:relative;border-radius:12px;background:var(--panel);overflow:hidden;touch-action:none;cursor:grab}
+.fanwrap{position:relative;border-radius:12px;background:var(--panel);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
 .fanwrap>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .fan{height:clamp(300px,min(calc((100vw - 330px)/2 + 24px),calc(100svh - 160px)),860px)}@media(max-width:700px){.fan{height:min(100vw - 34px,560px)}.fan[data-side=both]{height:calc(50vw + 64px)}.viz.big .fan{height:auto!important}.fan .zbar{right:auto;left:10px}.fan[data-side=m] .zbar,.fan[data-side=both] .zbar{left:auto;right:10px}.zbar [data-z="0"]{display:none}.zbar button.wide span{display:none}.viz .zbar button.wide{width:44px;padding:0;display:grid;place-items:center}}@media(min-width:701px){.viz .zbar button.wide svg{display:none}}
 .fan text{font-family:"Public Sans",sans-serif;pointer-events:none}
@@ -386,25 +386,36 @@ const recWho = r => { const n = r.people.filter(i => P[i]).map(i => first(P[i]) 
 const recCard = id => { const r = R[id]; if (!r) return ''; const im = r.images[0];
   return `<a class="card" href="#r-${r.id}"><div class="th">${im?`<img loading="lazy" src="${tsrc(im.f)}" data-th="${esc(im.f)}" alt="">`:''}</div><div class="tx"><div class="no">${esc(r.cat)}${r.year?' · '+esc(r.year):''}</div>${esc(cleanTitle(r.title))}${r.kind==='capture'?' <span class="badge capture">capture</span>':''}${r.lead?' <span class="badge possible">lead</span>':''}${D.family && /census$|^Marriage record|notice,/.test(r.title) ? `<div class="muted small">${esc(recWho(r))}</div>` : ''}</div></a>`; };
 
-function panzoom(box, apply) {
-  let s = 1, x = 0, y = 0, last = null, p0 = null, moved = 0; const pts = new Map();
+function panzoom(box, apply, dbl = () => 2.2) {
+  let s = 1, x = 0, y = 0, last = null, p0 = null, moved = 0, tap = null; const pts = new Map();
   const set = () => apply(s, x, y);
   const zoomAt = (k, cx, cy) => { const ns = Math.max(.6, Math.min(10, s * k)); x = cx - (cx - x) * ns / s; y = cy - (cy - y) * ns / s; s = ns; set(); };
-  let home = () => [1, 0, 0]; const reset = () => { [s, x, y] = home(); moved = 0; set(); };
+  // double-click or double-tap: glide in on that spot
+  let glide = 0; const still = () => cancelAnimationFrame(glide);
+  const glideAt = (k, cx, cy) => { still(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return zoomAt(k, cx, cy);
+    const t0 = performance.now(); let done = 0; const step = t => { const u = Math.max(0, Math.min(1, (t - t0) / 260)), e = 1 - (1 - u) ** 3; zoomAt(k ** (e - done), cx, cy); done = e; if (u < 1) glide = requestAnimationFrame(step); }; glide = requestAnimationFrame(step); };
+  let home = () => [1, 0, 0]; const reset = () => { still(); [s, x, y] = home(); moved = 0; set(); };
   box.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const b = box.getBoundingClientRect(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - b.left, e.clientY - b.top); }, {passive:false});
-  box.addEventListener('pointerdown', e => { if (e.target.closest('.zbar,.vbar')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; p0 = null; moved = 0; });
+  box.addEventListener('pointerdown', e => { if (e.target.closest('.zbar,.vbar')) return; still(); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; p0 = null; moved = 0; });
   box.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]), r0 = box.getBoundingClientRect(); if (p0) zoomAt(d / p0, (a[0]+b[0])/2 - r0.left, (a[1]+b[1])/2 - r0.top); p0 = d; moved = 99; return; }
     const dx = e.clientX - last[0], dy = e.clientY - last[1]; moved += Math.abs(dx) + Math.abs(dy); last = [e.clientX, e.clientY];
     if (moved > 6) { try { box.setPointerCapture(e.pointerId); } catch (_) {} x += dx; y += dy; set(); } });
   const up = e => { pts.delete(e.pointerId); p0 = null; if (pts.size === 1) last = [...pts.values()][0]; };
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-  box.addEventListener('click', e => { if (moved > 6 && !e.target.closest('.zbar')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  box.addEventListener('click', e => { if (moved > 6 && !e.target.closest('.zbar')) { e.stopPropagation(); e.preventDefault(); return; }
+    // one click opens a person, two zoom in: so a click on the picture waits a moment to see if a second one follows
+    if (!e.isTrusted || !e.detail || e.target.closest('button,a')) return;
+    e.stopPropagation(); const at = [e.clientX, e.clientY], to = e.target, b = box.getBoundingClientRect();
+    if (tap && Math.hypot(at[0] - tap.at[0], at[1] - tap.at[1]) < 30) { clearTimeout(tap.timer); tap = null; glideAt(dbl(), at[0] - b.left, at[1] - b.top); return; }
+    if (tap) clearTimeout(tap.timer);
+    tap = {at, timer: setTimeout(() => { tap = null; if (to.isConnected) to.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, clientX: at[0], clientY: at[1]})); }, 280)};
+  }, true);
   return {zoomAt, reset, rest: f => { home = f; }};
 }
 
 // what fits on a fan segment: first name over surname, or what someone is when no name is known ("Hattie's" over "father")
-const fanName = p => { if (/known|unnamed|\bfather\b|\bmother\b/i.test(p.name)) { const w = p.name.replace(/\s*\([^)]*\)/g, '').replace(/["“”,]/g, '').trim().split(/\s+/); return [w[0], w.slice(1).join(' ')]; } return [first(p), surname(p)]; };
+const fanName = p => { if (/known|unnamed|\bfather\b|\bmother\b/i.test(p.name)) { const w = p.name.replace(/\s*\([^)]*\)/g, '').replace(/["“”,]/g, '').trim().split(/\s+/); return [w[0], w.slice(1).join(' ')]; } return /\s/.test(p.name.trim()) ? [first(p), surname(p)] : [p.name, '']; };
 function fanSlots(root, max) {
   const m = {}, q = [[root, 0, 0]];
   while (q.length) { const [x, g, i] = q.shift(); if (g) m[g + ':' + i] = x; if (g >= max) continue;
@@ -442,7 +453,7 @@ function makeFan(W, H, root, max = MAXG, side = 'both') {
       const [tx, ty] = pt(rm, am); let rot = tang ? 90 - am * 180 / Math.PI : -am * 180 / Math.PI; if (!tang && am > Math.PI / 2) rot += 180;
       o += `<g${dq(qset(sg.id))} transform="rotate(${rot} ${tx} ${ty})">${lines.map((t, j) => `<text x="${tx}" y="${ty + (j - (lines.length - 1) / 2) * fs * 1.25 * k}" dy=".35em" text-anchor="middle" font-size="${(j && !two ? fs * .88 : fs) * k}" font-weight="${j && !two ? 400 : 600}" fill="${ink}">${esc(t)}</text>`).join('')}</g>`; break; }
     if (side !== 'both') { const hx = cx + (side === 'f' ? -1 : 1) * rr * .45; o += `<text x="${hx}" y="${cy - rr * .34}" text-anchor="middle" font-size="${14 * k}" font-weight="600" fill="#fff">${esc(US && root === ROOT ? 'Us' : rr * s * .85 > first(P[root]).length * 6.4 ? first(P[root]) : '')}</text>`; }
-    else if (rr * s > 34) { const nm = US && root === ROOT ? (rr * s > 60 ? US.label : 'Us') : rr * s > 90 ? first(P[root]) + ' ' + surname(P[root]) : first(P[root]); o += `<text x="${cx}" y="${cy - rr * .42}" text-anchor="middle" font-size="${15 * k}" font-weight="600" fill="#fff">${esc(nm)}</text><text x="${cx}" y="${cy - rr * .42 + 17 * k}" text-anchor="middle" font-size="${13 * k}" fill="#fff">${esc(US && root === ROOT ? '' : span(P[root]))}</text>`; }
+    else if (rr * s > 34) { const nm = US && root === ROOT ? (rr * s > 60 ? US.label : 'Us') : rr * s > 90 ? fanName(P[root]).join(' ').trim() : first(P[root]); o += `<text x="${cx}" y="${cy - rr * .42}" text-anchor="middle" font-size="${15 * k}" font-weight="600" fill="#fff">${esc(nm)}</text><text x="${cx}" y="${cy - rr * .42 + 17 * k}" text-anchor="middle" font-size="${13 * k}" fill="#fff">${esc(US && root === ROOT ? '' : span(P[root]))}</text>`; }
     return o; };
   return {svg: out, labels, G, R, cx, cy};
 }
@@ -465,7 +476,6 @@ function mountFan(el, root) {
   document.getElementById('f-gen')?.addEventListener('change', e => { fanG = genVal(e); draw(); });
   const toggle = expander(el);
   el.querySelector('.zbar').addEventListener('click', e => { const z = e.target.closest('button')?.dataset.z; if (z === undefined) return; if (z === 'full') return toggle(); if (+z === 0) pz.reset(); else pz.zoomAt(+z, el.clientWidth / 2, el.clientHeight * .7); });
-  el.addEventListener('dblclick', e => { const b = el.getBoundingClientRect(); pz.zoomAt(2, e.clientX - b.left, e.clientY - b.top); });
   svg.addEventListener('click', e => { const s = e.target.closest('.seg'); if (s) openDrawer(s.dataset.id, 'fan'); });
 }
 const zbar = () => `<div class="zbar"><button type="button" data-z="1.5" aria-label="Zoom in">+</button><button type="button" data-z="0.67" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Reset view">⟲</button><button type="button" class="wide" data-z="full" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.800" aria-hidden="true"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg><span>Full screen</span></button></div>`;
@@ -475,7 +485,7 @@ function depthOf(root) { let n = 0, row = [root]; const seen = new Set(row); whi
 const genPick = (id, val, most, all = true) => `<label>Generations<select id="${id}">${Array.from({length: Math.max(0, most - (all ? 3 : 2))}, (_, i) => i + 3).map(n => `<option value="${n}"${n === val ? ' selected' : ''}>${n}</option>`).join('')}${all ? `<option value="all"${val >= most ? ' selected' : ''}>All</option>` : ''}</select></label>`;
 const genVal = e => e.target.value === 'all' ? Infinity : +e.target.value;
 const fanWrap = (root, max) => `<div class="mseg fseg" role="group" aria-label="Which side to show">${[['f', "Father's side"], ['m', "Mother's side"], ['both', 'Both']].map(([k, t]) => `<button type="button" data-side="${k}" aria-pressed="${k === fanSide}">${t}</button>`).join('')}</div><div class="fanwrap fan" id="fan" data-root="${esc(root)}" data-side="${fanSide}"${max ? ` data-max="${max}"` : ''}><svg role="img" aria-label="Fan chart of ancestors"></svg>${zbar()}</div>`;
-const fanBlock = (root = ROOT) => `<div class="viz side">${vkey('fan', root, `<div class="ctl">${genPick('f-gen', fanG, depthOf(root))}</div><p class="hint">${root === ROOT ? `${US ? `${esc(US.label)} are` : `${esc(RL)} is`} at the centre, with ${OWN} father's side on the left and ${US ? 'our ' : ''}mother's side on the right.` : `${esc(first(P[root]))} is at the centre.`} Each ring out is one generation older. Tap anyone to read about them, or a family line to pick it out.</p>`)}${fanWrap(root)}</div>`;
+const fanBlock = (root = ROOT) => `<div class="viz side">${vkey('fan', root, `<div class="ctl">${genPick('f-gen', fanG, depthOf(root))}</div><p class="hint">${root === ROOT ? `${US ? `${esc(US.label)} are` : `${esc(RL)} is`} at the centre, with ${OWN} father's side on the left and ${US ? 'our ' : ''}mother's side on the right.` : `${esc(first(P[root]))} is at the centre.`} Each ring out is one generation older. Tap anyone to read about them, or a family line to pick it out. Double-click or double-tap to zoom in.</p>`)}${fanWrap(root)}</div>`;
 const tabs = (mode, id = ROOT) => `<div class="thead"><h1>Family tree</h1><nav class="tabs" aria-label="Ways to see the tree"><a class="${mode === 'fan' ? 'on' : ''}" href="${id === ROOT ? '#tree' : '#fan-' + hid(id)}">Fan</a><a class="${mode === 'chart' ? 'on' : ''}" href="${id === ROOT ? '#tree-chart' : '#chart-' + hid(id)}"><span class="lg">Detailed&nbsp;</span><span class="ch">chart</span></a><a class="${mode === 'family' ? 'on' : ''}" href="#family-${hid(US && id === ROOT ? US.start : id)}">Family<span class="lg">&nbsp;view</span></a><a class="${mode === 'time' ? 'on' : ''}" href="${id === ROOT ? '#tree-time' : '#time-' + hid(id)}">Timeline</a></nav></div>`;
 const crumb = (id, mode) => id === ROOT ? '' : `<div class="crumb"><span>Now centred on <b>${esc(P[id].name)}</b>, ${esc(US ? relShort(id).replace(/^(Our|One|Half|Married|Child)\b/, w => w.toLowerCase()) : relShort(id))}.</span><a class="chip" href="${mode === 'fan' ? '#tree' : mode === 'time' ? '#tree-time' : '#tree-chart'}">Back to ${US ? 'the start' : esc(first(P[ROOT]))}</a>${kidOf[id] ? `<a class="chip" href="#${mode}-${hid(kidOf[id])}">Down one generation, to ${esc(first(P[kidOf[id]]))}</a>` : ''}</div>`;
 
@@ -499,7 +509,7 @@ function chartHTML(root) {
   ${chartLayout === 'grid' ? '' : `<label class="wide">Show<select id="c-cert">${opt(CERTS, chartCert)}</select></label><span class="muted small" id="cfnote" aria-live="polite" style="align-self:center"></span>`}</div>`;
   return `${crumb(root, 'chart')}
   ${kids.length && root !== ROOT ? `<div class="tools" style="margin:0 0 12px"><span class="muted small">Children of ${esc(first(P[root]))}:</span><div class="chips">${kids.map(c => `<a class="chip" href="#chart-${hid(c)}">${esc(first(P[c]))}</a>`).join('')}</div></div>` : ''}
-  <div class="viz side">${vkey('chart', root, ctl + `<p class="hint">${hint}</p>`)}<div class="chartwrap" id="chart" data-root="${esc(root)}"><div class="chartin" id="chin"></div>${zbar()}</div></div>`;
+  <div class="viz side">${vkey('chart', root, ctl + `<p class="hint">${hint} Double-click or double-tap to zoom in.</p>`)}<div class="chartwrap" id="chart" data-root="${esc(root)}"><div class="chartin" id="chin"></div>${zbar()}</div></div>`;
 }
 const CS = g => innerWidth < 600 ? [{w: 84, h: 96}, {w: 140, h: 124}, {w: 140, h: 110}, {w: 140, h: 104}][g] || {w: 140, h: 56} : g === 0 ? {w: innerWidth < 600 ? 178 : 236, h: 104} : g === 1 ? {w: 226, h: 96} : g === 2 ? {w: 214, h: 90} : g === 3 ? {w: 206, h: 82} : {w: 196, h: 48};
 const nodeQ = n => n.stub ? (gen[n.child.id] === 1 ? String((slot[n.child.id] ? 2 : 0) + n.k) : qset(n.child.id)) : qset(n.id);
@@ -584,7 +594,7 @@ function mountChart(el, root) {
     ox = chartLayout === 'bowtie' && !all ? W / 2 - s0 * (r.x + r.w / 2) : L.W * s0 <= W + 1 ? (W - L.W * s0) / 2 : innerWidth < 600 ? 0 : 16;
     oy = L.H * s0 <= H + 1 ? (all || el.closest('.big') ? (H - L.H * s0) / 2 : Math.min(24, (H - L.H * s0) / 2)) : H / 2 - s0 * (r.y + r.h / 2); };
   render();
-  const pz = panzoom(el, (s, x, y) => { S = s; X = x; Y = y; apply(); });
+  const pz = panzoom(el, (s, x, y) => { S = s; X = x; Y = y; apply(); }, () => s0 < .5 ? 3.5 : 2);
   const ro = new ResizeObserver(() => { fit(); pz.reset(); }); ro.observe(el);
   const toggle = expander(el);
   el.querySelector('.zbar').addEventListener('click', e => { const z = e.target.closest('button')?.dataset.z; if (z === undefined) return; if (z === 'full') return toggle(); if (+z === 0) { fit(); pz.reset(); } else pz.zoomAt(s0 < .5 ? (+z) ** 2 : +z, el.clientWidth / 2, el.clientHeight / 2); });
@@ -725,7 +735,7 @@ function timeRows(root) {
 const THIS_YEAR = new Date().getFullYear();
 function timeHTML(root) {
   const rows = timeRows(root), anc = rows.length - 1, lo = Math.min(...rows.map(r => r.eb).filter(Boolean)), bad = rows.filter(r => r.conflict).length, est = rows.filter(r => !r.b).length;
-  return `<div class="viz side">${vkey('time', root, `<p class="hint" style="margin-top:0">${US && root === ROOT ? 'Our' : `${esc(first(P[root]))}'s`} ${anc} ancestors, each a bar from birth to death. The earliest starts about ${lo}${est ? `, though ${est} birth years are estimates` : ''}.${D.family ? '' : ` ${bad} have dates that don't fit.`} Each person sits between their own parents. Tap a name or a bar to read about them, and drag to move around.</p>`)}<div class="chartwrap tlwrap" id="tl" data-root="${esc(root)}"><div class="chartin" id="tlin"></div>${zbar()}</div></div>`;
+  return `<div class="viz side">${vkey('time', root, `<p class="hint" style="margin-top:0">${US && root === ROOT ? 'Our' : `${esc(first(P[root]))}'s`} ${anc} ancestors, each a bar from birth to death. The earliest starts about ${lo}${est ? `, though ${est} birth years are estimates` : ''}.${D.family ? '' : ` ${bad} have dates that don't fit.`} Each person sits between their own parents. Tap a name or a bar to read about them, drag to move around, and double-click or double-tap to zoom in.</p>`)}<div class="chartwrap tlwrap" id="tl" data-root="${esc(root)}"><div class="chartin" id="tlin"></div>${zbar()}</div></div>`;
 }
 function mountTimeline(el, root) {
   const inner = el.querySelector('#tlin'), rows = timeRows(root);
